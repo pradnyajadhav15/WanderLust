@@ -2,12 +2,6 @@
 
 A full-stack travel platform where travelers explore destinations, book stays, and connect with hosts — built with Node.js, Express, MongoDB, and EJS. Features real-time AI assistance, payment integration, and an interactive map experience.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20Site-1a6b72?style=flat-square)](https://your-live-demo-link.com)
-[![License](https://img.shields.io/badge/License-MIT-5eb0b8?style=flat-square)](LICENSE)
-[![Node](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
-
----
-
 ## Overview
 
 WanderLust is a full-stack accommodation platform inspired by Airbnb. Hosts can list properties with photos, pricing, and location. Travelers can browse listings, save favourites to a wishlist, leave reviews, and book stays. The platform features an AI concierge, packing list generator, local area guide, trip budget estimator, and real payment processing — all within a clean, responsive interface.
@@ -280,25 +274,8 @@ Visit `http://localhost:8080` in your browser.
 
 ---
 
-## Screenshots
-
-> Add screenshots or a screen recording GIF here.
-
----
-
-## Contributing
-
-Contributions are welcome. Please open an issue first to discuss what you'd like to change, then submit a pull request against the `main` branch.
-
----
-
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
 
 ---
-
-## Author
-
-**Pradnya Jadhav**
-[GitHub](https://github.com/pradnyajadhav15) · [LinkedIn](https://linkedin.com/in/pradnya-jadhav-173199348)
