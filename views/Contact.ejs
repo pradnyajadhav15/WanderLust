@@ -1,88 +1,359 @@
+<%# views/contactUs.ejs %>
 <% layout("/layouts/boilerplate.ejs") %>
 
-<body class="contactUs-form-body container-fluid p-0">
-  <div class="row justify-content-center">
-    <div class="col-md-10 col-lg-8 gsap-form">
-      <h1 class="mb-3 contactUs-heading text-center">Contact Us</h1>
-      <form action="/contactUs" method="post" novalidate class="needs-validation">
-        
-        <!-- Name Field -->
-        <div class="mb-3">
-          <label for="name" class="form-label">Your Full Name</label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            class="form-control"
-           
-            required
-          />
-          <div class="invalid-feedback">Full name is required.</div>
+<style>
+  :root {
+    /* --brand       : #0ea5e9; */
+    --brand-dark  : #1a6b72;
+    --brand-light : #e0f2fe;
+    --surface     : #ffffff;
+    --surface-alt : #f8fafc;
+    --border      : #e2e8f0;
+    --text        : #0f172a;
+    --muted       : #64748b;
+    --danger      : #e11d48;
+    --radius      : 12px;
+    --pill        : 100px;
+    --shadow      : 0 4px 24px rgba(15,23,42,0.10);
+    --ease        : 0.2s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .contact-page {
+    min-height: 100vh;
+    background: var(--surface-alt);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 3rem 1.25rem 4rem;
+  }
+
+  .contact-card {
+    width: 100%;
+    max-width: 620px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 2.5rem 2.25rem 2rem;
+  }
+
+  /* ── Header ───────────────────────────────────────────── */
+  .contact-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--brand);
+    text-decoration: none;
+    letter-spacing: -0.4px;
+    margin-bottom: 0.25rem;
+  }
+  .contact-heading {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text);
+    text-align: center;
+    margin: 0 0 0.25rem;
+  }
+  .contact-sub {
+    font-size: 0.875rem;
+    color: var(--muted);
+    text-align: center;
+    margin: 0 0 2rem;
+  }
+
+  /* ── Two-col row ──────────────────────────────────────── */
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 520px) {
+    .field-row        { grid-template-columns: 1fr; }
+    .contact-card     { padding: 1.75rem 1.25rem; }
+  }
+
+  /* ── Fields ───────────────────────────────────────────── */
+  .field-group  { margin-bottom: 1.1rem; }
+
+  .field-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .input-wrap { position: relative; }
+  .input-wrap i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.875rem;
+    pointer-events: none;
+  }
+  .input-wrap.textarea-wrap i {
+    top: 14px;
+    transform: none;
+  }
+
+  .field-input,
+  .field-textarea {
+    width: 100%;
+    background: var(--surface-alt);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0 14px 0 40px;
+    font-size: 0.925rem;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: border-color var(--ease), box-shadow var(--ease), background var(--ease);
+  }
+  .field-input          { height: 44px; }
+  .field-input::placeholder,
+  .field-textarea::placeholder { color: #94a3b8; }
+
+  .field-input:focus,
+  .field-textarea:focus {
+    border-color: var(--brand);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(14,165,233,0.13);
+  }
+
+  /* Validation states */
+  .was-validated .field-input:invalid,
+  .was-validated .field-textarea:invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(225,29,72,0.10);
+  }
+  .was-validated .field-input:valid,
+  .was-validated .field-textarea:valid { border-color: #22c55e; }
+
+  .field-textarea {
+    height: auto;
+    padding-top: 11px;
+    padding-bottom: 11px;
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  .field-error {
+    display: none;
+    font-size: 0.8rem;
+    color: var(--danger);
+    margin-top: 5px;
+  }
+  .was-validated .field-input:invalid  ~ .field-error,
+  .was-validated .field-textarea:invalid ~ .field-error { display: block; }
+
+  /* ── Char counter ─────────────────────────────────────── */
+  .char-counter      { font-size: 0.75rem; color: var(--muted); text-align: right; margin-top: 4px; }
+  .char-counter.over { color: var(--danger); }
+
+  /* ── Divider ──────────────────────────────────────────── */
+  .form-divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0 1.25rem; }
+
+  /* ── Submit ───────────────────────────────────────────── */
+  .btn-send {
+    width: 100%;
+    height: 46px;
+    border-radius: var(--pill);
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background var(--ease), transform var(--ease);
+  }
+  .btn-send:hover          { background: var(--brand-dark); }
+  .btn-send:active         { transform: scale(0.98); }
+  .btn-send:disabled       { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .btn-send[aria-busy=true]::after {
+    content: "";
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-left: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Dark mode ────────────────────────────────────────── */
+  body.dark-mode .contact-card  { background: #1e293b; border-color: #334155; }
+  body.dark-mode .field-input,
+  body.dark-mode .field-textarea { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+  body.dark-mode .field-label,
+  body.dark-mode .contact-heading { color: #f1f5f9; }
+  body.dark-mode .contact-sub,
+  body.dark-mode .char-counter   { color: #94a3b8; }
+  body.dark-mode .field-input:focus,
+  body.dark-mode .field-textarea:focus { background: #1e293b; }
+</style>
+
+<main class="contact-page">
+  <div class="contact-card">
+
+    
+    <h1 class="contact-heading">Contact Us</h1>
+    <p class="contact-sub">We'd love to hear from you — fill in the form below.</p>
+
+    <form
+      action="/contactUs"
+      method="POST"
+      novalidate
+      id="contactForm"
+      aria-label="Contact form"
+    >
+      <!-- Name & Email -->
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="name">Full Name</label>
+          <div class="input-wrap">
+            <i class="fas fa-user" aria-hidden="true"></i>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              class="field-input"
+              placeholder="Jane Doe"
+              autocomplete="name"
+              required
+            />
+            <span class="field-error" role="alert">Full name is required.</span>
+          </div>
         </div>
 
-        <!-- Email Field -->
-        <div class="mb-3">
-          <label for="email" class="form-label">Email Address</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            class="form-control"
-          
-            required
-          />
-          <div class="invalid-feedback">A valid email is required.</div>
+        <div class="field-group">
+          <label class="field-label" for="email">Email Address</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope" aria-hidden="true"></i>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="field-input"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+            <span class="field-error" role="alert">A valid email is required.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phone & Subject -->
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="phone">Phone Number</label>
+          <div class="input-wrap">
+            <i class="fas fa-phone" aria-hidden="true"></i>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              class="field-input"
+              placeholder="10-digit number"
+              autocomplete="tel"
+              pattern="[0-9]{10}"
+              inputmode="numeric"
+              required
+            />
+            <span class="field-error" role="alert">Enter a valid 10-digit number.</span>
+          </div>
         </div>
 
-        <!-- Phone Number Field -->
-        <div class="mb-3">
-          <label for="phone" class="form-label">Phone Number</label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            class="form-control"
-            
-            pattern="[0-9]{10}"
-            required
-          />
-          <div class="invalid-feedback">Please enter a 10-digit phone number.</div>
+        <div class="field-group">
+          <label class="field-label" for="subject">Subject</label>
+          <div class="input-wrap">
+            <i class="fas fa-tag" aria-hidden="true"></i>
+            <input
+              type="text"
+              id="subject"
+              name="subject"
+              class="field-input"
+              placeholder="How can we help?"
+              required
+            />
+            <span class="field-error" role="alert">Subject cannot be empty.</span>
+          </div>
         </div>
+      </div>
 
-        <!-- Subject Field -->
-        <div class="mb-3">
-          <label for="subject" class="form-label">Message Subject</label>
-          <input
-            type="text"
-            id="subject"
-            name="subject"
-            class="form-control"
-          
-            required
-          />
-          <div class="invalid-feedback">Subject cannot be empty.</div>
-        </div>
+      <hr class="form-divider" />
 
-        <!-- Message Field -->
-        <div class="mb-3">
-          <label for="message" class="form-label">Your Message</label>
+      <!-- Message -->
+      <div class="field-group">
+        <label class="field-label" for="message">Your Message</label>
+        <div class="input-wrap textarea-wrap">
+          <i class="fas fa-comment-dots" aria-hidden="true"></i>
           <textarea
             id="message"
             name="message"
-            class="form-control"
-            placeholder="Let us know how we can help you..."
+            class="field-textarea"
+            placeholder="Let us know how we can help you…"
             rows="5"
+            maxlength="500"
             required
           ></textarea>
-          <div class="invalid-feedback">Please provide a message.</div>
+          <span class="field-error" role="alert">Please provide a message.</span>
         </div>
+        <p class="char-counter" id="charCount" aria-live="polite">0 / 500</p>
+      </div>
 
-        <!-- Submit Button -->
-        <div class="text-center">
-          <button type="submit" class="btn btn-dark add-btn mt-3 mb-3">Send Message</button>
-        </div>
+      <!-- Submit -->
+      <button type="submit" class="btn-send" id="submitBtn">
+        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+        <span>Send Message</span>
+      </button>
 
-      </form>
-    </div>
+    </form>
   </div>
-</body>
+</main>
+
+<script>
+(() => {
+  const form      = document.getElementById("contactForm");
+  const msg       = document.getElementById("message");
+  const counter   = document.getElementById("charCount");
+  const submitBtn = document.getElementById("submitBtn");
+  const MAX       = 500;
+
+  // ── Live character counter ─────────────────────────────────────────────────
+  msg.addEventListener("input", () => {
+    const len = msg.value.length;
+    counter.textContent = `${len} / ${MAX}`;
+    counter.classList.toggle("over", len >= MAX);
+  });
+
+  // ── Submit: validate then show loading state ───────────────────────────────
+  form.addEventListener("submit", (e) => {
+    form.classList.add("was-validated");
+
+    if (!form.checkValidity()) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      // Focus the first invalid field so keyboard/screen-reader users land on it
+      form.querySelector(":invalid")?.focus();
+      return;
+    }
+
+    // Valid — show a loading spinner on the button to prevent double-submit
+    submitBtn.disabled = true;
+    submitBtn.setAttribute("aria-busy", "true");
+    submitBtn.querySelector("span").textContent = "Sending…";
+  });
+})();
+</script>

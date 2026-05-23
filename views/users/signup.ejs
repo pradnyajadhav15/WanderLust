@@ -1,47 +1,329 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="signup-main-div d-flex justify-content-center align-items-center vh-100">
-  <div class="signup-form-div">
-    <h1 class="text-center mb-4">SignUp For WanderLust</h1>
-    <form action="/signup" method="post" novalidate class="needs-validation">
-      <div class="mb-3">
-        <label for="username" class="form-label">Username</label>
-        <input
-          type="text"
-          name="username"
-          id="username"
-          class="form-control"
-          required
-        />
-        <div class="invalid-feedback">Username is required!</div>
+<style>
+  :root {
+    --brand       : #0ea5e9;
+    --brand-dark  : #0369a1;
+    --brand-light : #e0f2fe;
+    --surface     : #ffffff;
+    --surface-alt : #f8fafc;
+    --border      : #e2e8f0;
+    --text        : #0f172a;
+    --muted       : #64748b;
+    --danger      : #e11d48;
+    --radius      : 12px;
+    --pill        : 100px;
+    --shadow      : 0 4px 24px rgba(15,23,42,0.10);
+    --ease        : 0.2s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── Page ─────────────────────────────────────────────── */
+  .signup-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-alt);
+    padding: 2rem 1.25rem;
+  }
+
+  /* ── Card ─────────────────────────────────────────────── */
+  .signup-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 2.5rem 2rem 2rem;
+  }
+
+  /* ── Brand ────────────────────────────────────────────── */
+  .signup-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--brand);
+    text-decoration: none;
+    letter-spacing: -0.4px;
+    margin-bottom: 0.25rem;
+  }
+
+  .signup-heading {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text);
+    text-align: center;
+    margin: 0 0 0.25rem;
+  }
+  .signup-sub {
+    font-size: 0.875rem;
+    color: var(--muted);
+    text-align: center;
+    margin: 0 0 1.75rem;
+  }
+
+  /* ── Fields ───────────────────────────────────────────── */
+  .field-group { margin-bottom: 1.1rem; }
+
+  .field-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .input-wrap { position: relative; }
+  .input-wrap i.input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.875rem;
+    pointer-events: none;
+  }
+
+  .field-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px 0 40px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-alt);
+    font-size: 0.925rem;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: border-color var(--ease), box-shadow var(--ease), background var(--ease);
+  }
+  .field-input::placeholder { color: #94a3b8; }
+  .field-input:focus {
+    border-color: var(--brand);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(14,165,233,0.13);
+  }
+  .was-validated .field-input:invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(225,29,72,0.10);
+  }
+  .was-validated .field-input:valid {
+    border-color: #22c55e;
+  }
+
+  .field-error {
+    display: none;
+    font-size: 0.8rem;
+    color: var(--danger);
+    margin-top: 5px;
+  }
+  .was-validated .field-input:invalid ~ .field-error { display: block; }
+
+  /* ── Password toggle ──────────────────────────────────── */
+  .toggle-pw {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.875rem;
+    padding: 0;
+    line-height: 1;
+    transition: color var(--ease);
+  }
+  .toggle-pw:hover { color: var(--brand); }
+
+  /* ── Password strength bar ────────────────────────────── */
+  .strength-bar-wrap {
+    display: flex;
+    gap: 4px;
+    margin-top: 7px;
+  }
+  .strength-segment {
+    flex: 1;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border);
+    transition: background var(--ease);
+  }
+  .strength-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── Submit ───────────────────────────────────────────── */
+  .btn-signup {
+    width: 100%;
+    height: 46px;
+    border-radius: var(--pill);
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 0.5rem;
+    transition: background var(--ease), transform var(--ease);
+  }
+  .btn-signup:hover  { background: var(--brand-dark); }
+  .btn-signup:active { transform: scale(0.98); }
+
+  /* ── Login line ───────────────────────────────────────── */
+  .login-line {
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-top: 1.25rem;
+  }
+  .login-line a {
+    color: var(--brand);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .login-line a:hover { color: var(--brand-dark); text-decoration: underline; }
+</style>
+
+<div class="signup-page">
+  <div class="signup-card">
+
+    <!-- Brand -->
+    <a href="/" class="signup-brand">
+      <i class="fa-regular fa-compass"></i> WanderLust
+    </a>
+    <h1 class="signup-heading">Create your account</h1>
+    <p class="signup-sub">Join thousands of travelers on WanderLust</p>
+
+    <form action="/signup" method="post" novalidate id="signupForm">
+
+      <!-- Username -->
+      <div class="field-group">
+        <label class="field-label" for="username">Username</label>
+        <div class="input-wrap">
+          <i class="fas fa-user input-icon"></i>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            class="field-input"
+            placeholder="Choose a username"
+            required
+          />
+          <span class="field-error">Username is required.</span>
+        </div>
       </div>
-      <div class="mb-3">
-        <label for="email" class="form-label">Email</label>
-        <input
-          type="email"
-          name="email"
-          id="email"
-          required
-          class="form-control"
-        />
-        <div class="invalid-feedback">Email is required!</div>
+
+      <!-- Email -->
+      <div class="field-group">
+        <label class="field-label" for="email">Email</label>
+        <div class="input-wrap">
+          <i class="fas fa-envelope input-icon"></i>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="field-input"
+            placeholder="you@example.com"
+            required
+          />
+          <span class="field-error">A valid email is required.</span>
+        </div>
       </div>
-      <div class="mb-3">
-        <label for="password" class="form-label">Password</label>
-        <input
-          type="password"
-          name="password"
-          id="password"
-          required
-          class="form-control"
-        />
-        <div class="invalid-feedback">Password is required!</div>
+
+      <!-- Password -->
+      <div class="field-group">
+        <label class="field-label" for="password">Password</label>
+        <div class="input-wrap">
+          <i class="fas fa-lock input-icon"></i>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="field-input"
+            placeholder="Create a strong password"
+            minlength="6"
+            required
+          />
+          <button type="button" class="toggle-pw" id="togglePw" aria-label="Toggle password visibility">
+            <i class="fas fa-eye" id="togglePwIcon"></i>
+          </button>
+          <span class="field-error">Password must be at least 6 characters.</span>
+        </div>
+        <!-- Strength bar -->
+        <div class="strength-bar-wrap" id="strengthBar">
+          <div class="strength-segment" id="seg1"></div>
+          <div class="strength-segment" id="seg2"></div>
+          <div class="strength-segment" id="seg3"></div>
+          <div class="strength-segment" id="seg4"></div>
+        </div>
+        <p class="strength-label" id="strengthLabel"></p>
       </div>
-      <button class="signup-btn btn btn-primary w-100" type="submit">SignUp</button>
+
+      <button type="submit" class="btn-signup">
+        <i class="fas fa-user-plus"></i> Create Account
+      </button>
     </form>
-    <div class="login-line text-center mt-3">
-      Welcome back, traveler! Ready to explore more?  
-      <span><a href="/login" class="text-primary">Login</a></span>
-    </div>
+
+    <p class="login-line">
+      Already have an account?
+      <a href="/login">Log In</a>
+    </p>
+
   </div>
 </div>
+
+<script>
+  // ── Validate on submit ───────────────────────────────────
+  document.getElementById("signupForm").addEventListener("submit", function (e) {
+    if (!this.checkValidity()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    this.classList.add("was-validated");
+  });
+
+  // ── Password show/hide ───────────────────────────────────
+  document.getElementById("togglePw").addEventListener("click", function () {
+    const input = document.getElementById("password");
+    const icon  = document.getElementById("togglePwIcon");
+    const isHidden = input.type === "password";
+    input.type     = isHidden ? "text" : "password";
+    icon.className = isHidden ? "fas fa-eye-slash" : "fas fa-eye";
+  });
+
+  // ── Password strength meter ──────────────────────────────
+  const colors = { 1: "#ef4444", 2: "#f97316", 3: "#eab308", 4: "#22c55e" };
+  const labels = { 0: "", 1: "Weak", 2: "Fair", 3: "Good", 4: "Strong" };
+
+  function getStrength(pw) {
+    let score = 0;
+    if (pw.length >= 6)                   score++;
+    if (pw.length >= 10)                  score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw))         score++;
+    return score;
+  }
+
+  document.getElementById("password").addEventListener("input", function () {
+    const score = this.value.length === 0 ? 0 : getStrength(this.value);
+    const segs  = [seg1, seg2, seg3, seg4];
+    segs.forEach((s, i) => {
+      s.style.background = i < score ? colors[score] : "var(--border)";
+    });
+    document.getElementById("strengthLabel").textContent = labels[score];
+    document.getElementById("strengthLabel").style.color =
+      score > 0 ? colors[score] : "var(--muted)";
+  });
+</script>

@@ -1,62 +1,174 @@
+<%# views/error.ejs %>
 <% layout("/layouts/boilerplate.ejs") %>
 
-<div class="d-flex justify-content-center align-items-center vh-100 bg-gradient-primary text-white">
-  <div class="text-center p-5 rounded shadow-lg bg-white col-md-8 col-lg-6">
-    <div class="alert alert-danger" role="alert">
-      <h1 class="display-3 fw-bold text-danger">Error</h1>
-      <p class="lead text-dark"><%= message %></p>
+<style>
+  :root {
+    --brand      : #0ea5e9;
+    --brand-dark : #0369a1;
+    --brand-light: #e0f2fe;
+    --surface    : #ffffff;
+    --surface-alt: #f8fafc;
+    --border     : #e2e8f0;
+    --text       : #0f172a;
+    --muted      : #64748b;
+    --danger     : #e11d48;
+    --danger-bg  : #fff1f2;
+    --danger-bdr : #fca5a5;
+    --pill       : 100px;
+    --shadow     : 0 4px 24px rgba(15,23,42,0.10);
+    --ease       : 0.2s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── Page ─────────────────────────────────────────────── */
+  .error-page {
+    min-height: 80vh;           /* was 100vh — navbar already takes space */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-alt);
+    padding: 2rem 1.25rem;
+  }
+
+  /* ── Card ─────────────────────────────────────────────── */
+  .error-card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 2.75rem 2.25rem 2.25rem;
+    text-align: center;
+  }
+
+  /* ── Icon circle ──────────────────────────────────────── */
+  .error-icon-wrap {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--danger-bg);
+    border: 1.5px solid var(--danger-bdr);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+  }
+
+  /* ── Text ─────────────────────────────────────────────── */
+  .error-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--danger);
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.4px;
+  }
+  .error-message {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.65;
+    margin: 0 0 0.5rem;
+  }
+
+  /* ── Status badge ─────────────────────────────────────── */
+  .error-code {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--danger);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-bdr);
+    border-radius: 99px;
+    padding: 3px 12px;
+    margin-bottom: 2rem;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Actions ──────────────────────────────────────────── */
+  .error-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-home,
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 24px;
+    border-radius: var(--pill);
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--ease), border-color var(--ease),
+                color var(--ease), transform var(--ease);
+  }
+  .btn-home:active,
+  .btn-back:active { transform: scale(0.97); }
+
+  .btn-home {
+    background: var(--brand);
+    color: #fff;
+    border: none;
+  }
+  .btn-home:hover { background: var(--brand-dark); color: #fff; }
+
+  .btn-back {
+    background: var(--surface);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-back:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-light);
+  }
+
+  /* ── Dark mode ────────────────────────────────────────── */
+  body.dark-mode .error-card    { background: #1e293b; border-color: #334155; }
+  body.dark-mode .error-message { color: #94a3b8; }
+  body.dark-mode .btn-back      { background: #1e293b; color: #f1f5f9; border-color: #334155; }
+  body.dark-mode .btn-back:hover{ background: #0f172a; border-color: var(--brand); color: var(--brand); }
+</style>
+
+<%# Set HTTP status in the page title so it's clear in browser history %>
+<% const code    = typeof statusCode !== "undefined" ? statusCode : 500; %>
+<% const safeMsg = typeof message    !== "undefined" ? message    : "An unexpected error occurred."; %>
+
+<main class="error-page" role="main">
+  <div
+    class="error-card"
+    role="alert"
+    aria-live="assertive"
+    aria-atomic="true"
+  >
+
+    <!-- Icon -->
+    <div class="error-icon-wrap" aria-hidden="true">
+      <i class="fas fa-circle-exclamation" style="font-size:1.75rem;color:var(--danger);"></i>
     </div>
 
-    <div class="d-flex justify-content-center">
-      <!-- Return to Home Button -->
-      <a href="/listings" class="btn btn-outline-primary btn-lg mt-4 px-5 py-2 mx-2">
-        Return to Home
-      </a>
+    <!-- Title & message -->
+    <h1 class="error-title">Something went wrong</h1>
+    <p class="error-message"><%= safeMsg %></p>
 
-      <!-- Go Back Button -->
-      <button
-        onclick="window.history.back()"
-        class="btn btn-outline-secondary btn-lg mt-4 px-5 py-2 mx-2"
-      >
-        Go Back
+    <!-- Status badge -->
+    <span class="error-code" aria-label="Error code <%= code %>">
+      Error <%= code %>
+    </span>
+
+    <!-- Actions -->
+    <div class="error-actions">
+      <a href="/listings" class="btn-home">
+        <i class="fas fa-house" aria-hidden="true"></i> Return Home
+      </a>
+      <button type="button" class="btn-back" onclick="window.history.back()">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i> Go Back
       </button>
     </div>
+
   </div>
-</div>
-
-<!-- Optional status code for debugging -->
-<!-- <%= statusCode %> -->
-
-<style>
-  /* Styling for buttons */
-  .btn-outline-primary {
-    border-radius: 50px;
-    transition: background-color 0.3s, color 0.3s;
-  }
-  .btn-outline-primary:hover {
-    background-color: #007bff;
-    color: white;
-  }
-
-  .btn-outline-secondary {
-    border-radius: 50px;
-    transition: background-color 0.3s, color 0.3s;
-  }
-  .btn-outline-secondary:hover {
-    background-color: #6c757d;
-    color: white;
-  }
-
-  /* Make the error message more prominent */
-  .alert-danger {
-    border-radius: 15px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  }
-
-  /* Mobile responsiveness adjustments */
-  @media (max-width: 768px) {
-    .col-md-8 {
-      width: 90%;
-    }
-  }
-</style>
+</main>

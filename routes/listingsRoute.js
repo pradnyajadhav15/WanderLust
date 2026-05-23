@@ -1,19 +1,42 @@
+// routes/listingRouter.js
 const express = require("express");
 const router = express.Router();
+const multer = require("multer");
+
+const listingController = require("../controllers/listingController");
+
 const wrapAsync = require("../utils/wrapAsync");
 const { isLoggedIn, isOwner, validateListing } = require("../middleware");
+const { storage } = require("../cloudConfig");
 
-const listingController = require("../controller/listingController");
+// ─── Upload Middleware ────────────────────────────────────────────────────────
 
-
-
-
-const multer = require("multer");
-const { storage } = require("../cloudConfig.js");
 const upload = multer({ storage });
 
-//GET ALL LISTING
-//POST LISTING
+// ─── Listing Routes ───────────────────────────────────────────────────────────
+//
+//  GET    /listings                    → all listings
+//  POST   /listings                    → create new listing
+//  GET    /listings/new                → render create form   ← must be above /:id
+//  GET    /listings/search             → search listings
+//  GET    /listings/sort/asc           → sort by price asc
+//  GET    /listings/sort/desc          → sort by price desc
+//  GET    /listings/:id                → show single listing
+//  GET    /listings/:id/edit           → render edit form
+//  PUT    /listings/:id                → update listing
+//  DELETE /listings/:id                → delete listing
+//
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Static routes first — must come before /:id to avoid being treated as params
+
+router.get("/new", isLoggedIn, listingController.renderNewListingForm);
+router.get("/search", wrapAsync(listingController.searchListings));
+router.get("/sort/asc",  wrapAsync(listingController.sortInAsc));
+router.get("/sort/desc", wrapAsync(listingController.sortInDesc));
+
+// ─── Collection ───────────────────────────────────────────────────────────────
+
 router
   .route("/")
   .get(wrapAsync(listingController.allListings))
@@ -24,44 +47,29 @@ router
     wrapAsync(listingController.newListing)
   );
 
-//RENDER NEW LISTING FORM
-//always keep this route above the show route/("/listings/:id") bcs if write below show route then it is conserder "new" as a path parameter so it's not wroking
-router.get("/new", isLoggedIn, listingController.renderNewListingForm);
+// ─── Single Resource ──────────────────────────────────────────────────────────
 
-//show route
-//Delete route
 router
   .route("/:id")
   .get(wrapAsync(listingController.showIndividualListing))
-  .delete(isLoggedIn, isOwner, wrapAsync(listingController.deleteListing));
+  .put(
+    isLoggedIn,
+    isOwner,
+    upload.single("listing[image]"),
+    validateListing,
+    wrapAsync(listingController.updateListing)
+  )
+  .delete(
+    isLoggedIn,
+    isOwner,
+    wrapAsync(listingController.deleteListing)
+  );
 
-//Edit route
 router.get(
-  "/edit/:id",
+  "/:id/edit",
   isLoggedIn,
   isOwner,
   wrapAsync(listingController.renderEditForm)
-);
-
-//update route
-router.put(
-  "/update/:id",
-  isLoggedIn,
-  isOwner,
-  upload.single("listing[image]"),
-  validateListing,
-  wrapAsync(listingController.updateListing)
-);
-
-//search
-router.get("/indivisual/search", wrapAsync(listingController.searchListings));
-router.get(
-  "/feature/order/asc",
-  wrapAsync(listingController.sortInAsc)
-);
-router.get(
-  "/feature/order/desc",
-  wrapAsync(listingController.sortInDesc)
 );
 
 module.exports = router;

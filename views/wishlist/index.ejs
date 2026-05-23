@@ -1,218 +1,437 @@
 <% layout("/layouts/boilerplate.ejs") %>
 
-<body>
-  <div class="all-listing-page min-vh-100">
-    <h2 class="mt-3 mb-3 all-listings-heading text-center">Your Wishlist</h2>
+<style>
+  :root {
+    --ink:        #0f1923;
+    --mist:       #f9f7f3;
+    --sand:       #f5f0e8;
+    --sea:        #1a6b72;
+    --sea-light:  #e6f4f5;
+    --sea-mid:    #5eb0b8;
+    --stone:      #7a7268;
+    --white:      #ffffff;
+    --red:        #e74c3c;
+    --red-soft:   rgba(231, 76, 60, 0.15);
+  }
 
-    <% if(allListings.length > 0) { %>
-      <div class="row row-cols-xl-4 row-cols-lg-3 row-cols-md-2 row-cols-1 g-4 px-4 pb-4">
-        <% allListings.forEach(listing => { %>
-          <a href="/listings/<%= listing._id %>" class="listing-link text-decoration-none">
-            <div class="card listing-card h-100 relative shadow-lg rounded-4 overflow-hidden">
-              <i class="fa-solid fa-heart heart-icon <%= listing.isInWishlist ? 'active' : '' %>" data-id="<%= listing._id %>"></i>
-              <div class="card-img-wrapper position-relative">
-                <img src="<%= listing.image.url %>" class="card-img-top img-fluid" alt="listing_image" />
-              </div>
-              <div class="card-body listing-card-body p-4">
-                <p class="card-text listing-card-text text-center mb-2">
-                  <b class="fs-5"><%= listing.title %></b><br />
-                  &#8377; <%= listing.price.toLocaleString("en-IN") %>/ night
-                </p>
-                <p class="listing-info text-center mb-0">
-                  📍 <%= listing.location %>, <%= listing.country %>
-                </p>
-              </div>
-            </div>
-          </a>
-        <% }) %>
-      </div>
-    <% } else { %>
-      <p class="no-listing-found-para text-center mt-5">No wishlist items yet</p>
-      <div class="text-center">
-        <a href="/listings" class="back-to-listings-btn">← Back to Listings</a>
-      </div>
+  /* ── Page shell ── */
+  .wishlist-page {
+    min-height: 100vh;
+    background: var(--mist);
+    padding: 3rem 5% 5rem;
+  }
+
+  /* ── Header ── */
+  .wishlist-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .wishlist-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .wishlist-count {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--stone);
+    background: var(--sand);
+    padding: 0.25rem 0.75rem;
+    border-radius: 60px;
+    align-self: center;
+  }
+
+  /* ── Grid ── */
+  .wishlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  /* ── Card ── */
+  .listing-card {
+    background: var(--white);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    position: relative;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: fadeUp 0.45s ease both;
+  }
+
+  .listing-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+    color: inherit;
+  }
+
+  /* Staggered animation for each card */
+  <% if (typeof allListings !== 'undefined') { %>
+    <% allListings.forEach((_, i) => { %>
+      .listing-card:nth-child(<%= i + 1 %>) { animation-delay: <%= i * 0.07 %>s; }
+    <% }) %>
+  <% } %>
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Card image ── */
+  .card-img-wrap {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+  }
+
+  .card-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .listing-card:hover .card-img-wrap img {
+    transform: scale(1.04);
+  }
+
+  /* ── Heart button ── */
+  .heart-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(4px);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .heart-btn:hover { background: var(--white); transform: scale(1.1); }
+
+  .heart-btn i {
+    font-size: 1rem;
+    color: var(--red);
+    transition: transform 0.2s;
+  }
+
+  .heart-btn.active i { color: var(--red); }
+  .heart-btn:not(.active) i { color: rgba(231, 76, 60, 0.45); }
+
+  .heart-btn.pulse i {
+    animation: heartPulse 0.35s ease;
+  }
+
+  @keyframes heartPulse {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+  /* ── Removing overlay ── */
+  .listing-card.removing {
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    opacity: 0;
+    transform: scale(0.94);
+    pointer-events: none;
+  }
+
+  /* ── Card body ── */
+  .card-body {
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  .card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-price {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--sea);
+    margin-bottom: 0.5rem;
+  }
+
+  .card-location {
+    font-size: 0.82rem;
+    color: var(--stone);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .card-location svg {
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+
+  /* ── Empty state ── */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 1rem;
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .empty-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--sea-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-icon i {
+    font-size: 1.8rem;
+    color: var(--sea);
+  }
+
+  .empty-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .empty-sub {
+    font-size: 0.95rem;
+    color: var(--stone);
+    max-width: 320px;
+    line-height: 1.6;
+  }
+
+  .btn-explore {
+    margin-top: 0.5rem;
+    background: var(--sea);
+    color: var(--white);
+    border: none;
+    padding: 0.8rem 2rem;
+    border-radius: 60px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background 0.25s, transform 0.2s;
+  }
+
+  .btn-explore:hover {
+    background: #155d63;
+    transform: translateY(-2px);
+    color: var(--white);
+  }
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="wishlist-page">
+
+  <!-- Header -->
+  <div class="wishlist-header">
+    <h1 class="wishlist-title">Your Wishlist</h1>
+    <% if (allListings.length > 0) { %>
+      <span class="wishlist-count" aria-live="polite">
+        <%= allListings.length %> saved
+      </span>
     <% } %>
   </div>
 
-  <!-- Wishlist Heart Button Handler -->
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      document.querySelectorAll(".heart-icon").forEach((icon) => {
-        icon.addEventListener("click", async (e) => {
-          e.preventDefault();
-          e.stopPropagation();
+  <!-- Grid -->
+  <% if (allListings.length > 0) { %>
+    <div class="wishlist-grid" id="wishlistGrid">
+      <% allListings.forEach(listing => { %>
 
-          const listingId = icon.dataset.id;
+        <div class="listing-card" data-id="<%= listing._id %>">
 
-          try {
-            const response = await fetch("/wishlist/add", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({ listingId }),
-            });
+          <!-- Image -->
+          <div class="card-img-wrap">
+            <img
+              src="<%= listing.image.url %>"
+              alt="<%= listing.title %>"
+              loading="lazy"
+            />
 
-            const data = await response.json();
+            <!-- Heart button -->
+            <button
+              class="heart-btn active"
+              data-id="<%= listing._id %>"
+              aria-label="Remove <%= listing.title %> from wishlist"
+              title="Remove from wishlist"
+              type="button"
+            >
+              <i class="fa-solid fa-heart" aria-hidden="true"></i>
+            </button>
+          </div>
 
-            if (data.success) {
-              // Toggle the active class based on the success response
-              icon.classList.toggle("active");
-              icon.classList.add("clicked");
+          <!-- Body — wrapped in its own <a> so the heart button stays clickable -->
+          <a href="/listings/<%= listing._id %>" class="card-link">
+            <div class="card-body">
+              <p class="card-title"><%= listing.title %></p>
+              <p class="card-price">
+                &#8377;<%= listing.price.toLocaleString("en-IN") %> / night
+              </p>
+              <p class="card-location">
+                <svg
+                  width="12" height="12" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor"
+                  stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                <%= listing.location %>, <%= listing.country %>
+              </p>
+            </div>
+          </a>
 
-              // Optional: Add a pulse effect after clicking
-              setTimeout(() => icon.classList.remove("clicked"), 300);
-            }
-          } catch (error) {
-            console.error("Wishlist update failed", error);
-          }
-        });
+        </div>
+
+      <% }) %>
+    </div>
+
+  <!-- Empty state -->
+  <% } else { %>
+    <%- include("../includes/wishlistEmpty.ejs") %>
+  <% } %>
+
+</div>
+
+<script>
+(() => {
+  const TOGGLE_URL = "/wishlist/toggle";
+  const grid       = document.getElementById("wishlistGrid");
+  const badge      = document.querySelector(".wishlist-count");
+  const header     = document.querySelector(".wishlist-header");
+
+  const handleHeartClick = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const btn       = e.currentTarget;
+    const listingId = btn.dataset.id;
+    const card      = document.querySelector(`.listing-card[data-id="${listingId}"]`);
+
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(TOGGLE_URL, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ listingId }),
       });
-    });
-  </script>
 
-  <style>
-    /* Card Styles */
-    .listing-card {
-      border: none;
-      background: linear-gradient(135deg, #f0f0f0, #fafafa);
-      transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
-      animation: fadeInUp 0.5s ease forwards;
-    }
+      if (!res.ok) throw new Error(`Server responded with ${res.status}`);
 
-    .listing-card:hover {
-      transform: translateY(-10px);
-      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
-      background: #ffffff;
-    }
+      const { action } = await res.json();
 
-    .card-img-wrapper {
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .listing-card-body {
-      background-color: #ffffff;
-      padding: 1.5rem;
-      border-radius: 0 0 15px 15px;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    .heart-icon {
-      position: absolute;
-      top: 15px;
-      right: 15px;
-      font-size: 1.8rem;
-      cursor: pointer;
-      color: rgba(255, 0, 0, 0.7);
-      transition: color 0.3s ease;
-    }
-
-    .heart-icon:hover {
-      color: #e74c3c;
-    }
-
-    .heart-icon.active {
-      color: #e74c3c;
-    }
-
-    .heart-icon.clicked {
-      animation: pulse 0.4s ease;
-    }
-
-    @keyframes fadeInUp {
-      0% {
-        opacity: 0;
-        transform: translateY(20px);
+      if (action === "removed" && card) {
+        btn.classList.add("pulse");
+        btn.addEventListener("animationend", () => {
+          card.classList.add("removing");
+          card.addEventListener(
+            "transitionend",
+            () => { card.remove(); updateCount(); },
+            { once: true }
+          );
+        }, { once: true });
       }
-      100% {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
 
-    @keyframes pulse {
-      0% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.3);
-      }
-      100% {
-        transform: scale(1);
-      }
+    } catch (err) {
+      console.error("Wishlist toggle failed:", err.message);
+      btn.disabled = false;
     }
+  };
 
-    .listing-card-text {
-      color: #2c3e50;
-    }
+  document.querySelectorAll(".heart-btn").forEach((btn) => {
+    btn.addEventListener("click", handleHeartClick);
+  });
 
-    .listing-info {
-      font-size: 1rem;
-      color: #6c757d;
-    }
+  const updateCount = () => {
+    const remaining = document.querySelectorAll(".listing-card").length;
 
-    .no-listing-found-para {
-      font-size: 1.2rem;
-      color: #888;
+    if (remaining === 0) {
+      grid?.remove();
+      badge?.remove();
+      header.insertAdjacentHTML("afterend", `
+        <div class="empty-state" role="status">
+          <div class="empty-icon">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i>
+          </div>
+          <h2 class="empty-title">Nothing saved yet</h2>
+          <p class="empty-sub">Tap the heart on any listing to save it here for later.</p>
+          <a href="/listings" class="btn-explore">
+            <i class="fa-solid fa-compass" aria-hidden="true"></i> Explore Listings
+          </a>
+        </div>
+      `);
+    } else {
+      if (badge) badge.textContent = `${remaining} saved`;
     }
-
-    .back-to-listings-btn {
-      display: inline-block;
-      margin-top: 2rem;
-      padding: 0.75rem 1.5rem;
-      background-color: #3498db;
-      color: white;
-      border-radius: 50px;
-      font-weight: 500;
-      text-decoration: none;
-      transition: background 0.3s ease;
-    }
-
-    .back-to-listings-btn:hover {
-      background-color: #2980b9;
-    }
-
-    /* Dark Mode Styles */
-    body.dark-mode {
-      background-color: #1c1c1e;
-      color: #f1f1f1;
-    }
-
-    body.dark-mode .listing-card {
-      background: linear-gradient(135deg, #2c2c2e, #3a3a3c);
-    }
-
-    body.dark-mode .listing-card-body {
-      background-color: #2a2a2c;
-    }
-
-    body.dark-mode .listing-card-text,
-    body.dark-mode .listing-info {
-      color: #e0e0e0;
-    }
-
-    body.dark-mode .no-listing-found-para {
-      color: #ccc;
-    }
-
-    body.dark-mode .back-to-listings-btn {
-      background-color: #6a5acd;
-    }
-
-    body.dark-mode .back-to-listings-btn:hover {
-      background-color: #5a4bb1;
-    }
-
-    body.dark-mode .btn-outline-dark {
-      background-color: #333;
-      color: #fff;
-      border-color: #555;
-    }
-
-    body.dark-mode .btn-outline-dark:hover {
-      background-color: #555;
-      border-color: #777;
-    }
-  </style>
-</body>
+  };
+})();
+</script>

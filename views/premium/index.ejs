@@ -1,0 +1,438 @@
+<%# views/premium/index.ejs %>
+<% layout("/layouts/boilerplate.ejs") %>
+
+<style>
+  :root {
+    --ink:       #0f1923;
+    --mist:      #f9f7f3;
+    --sand:      #f5f0e8;
+    --sea:       #1a6b72;
+    --sea-light: #e6f4f5;
+    --sea-mid:   #5eb0b8;
+    --stone:     #7a7268;
+    --white:     #ffffff;
+    --gold:      #f39c12;
+    --gold-light: #fef9e7;
+  }
+
+  .premium-page {
+    min-height: 100vh;
+    background: var(--mist);
+    padding: 4rem 5% 6rem;
+  }
+
+  /* ── Hero ── */
+  .premium-hero {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 4rem;
+  }
+
+  .premium-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--gold-light);
+    color: var(--gold);
+    border: 1px solid rgba(243,156,18,0.3);
+    border-radius: 60px;
+    padding: 0.4rem 1rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+
+  .premium-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+
+  .premium-title span { color: var(--gold); }
+
+  .premium-sub {
+    font-size: 1rem;
+    color: var(--stone);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+
+  .premium-price-display {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    font-family: 'Fraunces', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .premium-price-display sup { font-size: 1.2rem; font-weight: 400; }
+  .premium-price-display sub { font-size: 1rem; font-weight: 400; color: var(--stone); }
+
+  /* ── Benefits grid ── */
+  .benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.25rem;
+    max-width: 900px;
+    margin: 0 auto 4rem;
+  }
+
+  .benefit-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 1.75rem;
+    border: 1px solid rgba(0,0,0,0.07);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .benefit-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+  }
+
+  .benefit-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--sea-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .benefit-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+
+  .benefit-desc {
+    font-size: 0.85rem;
+    color: var(--stone);
+    line-height: 1.6;
+  }
+
+  /* ── Payment section ── */
+  .payment-section {
+    max-width: 520px;
+    margin: 0 auto;
+    background: var(--white);
+    border-radius: 24px;
+    border: 1px solid rgba(0,0,0,0.07);
+    padding: 2.5rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  }
+
+  .payment-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+
+  .payment-sub {
+    font-size: 0.875rem;
+    color: var(--stone);
+    margin-bottom: 2rem;
+  }
+
+  .payment-summary {
+    background: var(--gold-light);
+    border: 1px solid rgba(243,156,18,0.2);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.75rem;
+  }
+
+  .payment-summary-label { font-size: 0.875rem; color: var(--ink); font-weight: 500; }
+  .payment-summary-label small { display: block; font-size: 0.75rem; color: var(--stone); font-weight: 400; margin-top: 0.15rem; }
+  .payment-summary-amount { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 700; color: var(--ink); }
+
+  .payment-methods { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .btn-razorpay {
+    width: 100%;
+    padding: 0.9rem;
+    background: #2d6fec;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-razorpay:hover { background: #1d5fd8; transform: translateY(-1px); }
+
+  .btn-stripe {
+    width: 100%;
+    padding: 0.9rem;
+    background: #635bff;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-stripe:hover { background: #4b44e0; transform: translateY(-1px); }
+
+  .payment-divider {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--stone);
+    margin: 0.25rem 0;
+    position: relative;
+  }
+
+  .payment-divider::before,
+  .payment-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 42%;
+    height: 1px;
+    background: rgba(0,0,0,0.08);
+  }
+
+  .payment-divider::before { left: 0; }
+  .payment-divider::after  { right: 0; }
+
+  .payment-secure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--stone);
+    margin-top: 1.25rem;
+  }
+
+  .payment-secure i { color: var(--sea-mid); }
+
+  /* ── Already premium ── */
+  .already-premium {
+    text-align: center;
+    padding: 2rem;
+    background: var(--sea-light);
+    border-radius: 20px;
+    border: 1px solid rgba(94,176,184,0.3);
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .already-premium i { font-size: 2rem; color: var(--sea); margin-bottom: 0.75rem; display: block; }
+  .already-premium h3 { font-family: 'Fraunces', serif; font-size: 1.3rem; font-weight: 700; color: var(--ink); margin-bottom: 0.5rem; }
+  .already-premium p { font-size: 0.875rem; color: var(--stone); }
+  .already-premium strong { color: var(--sea); }
+</style>
+
+<div class="premium-page">
+
+  <!-- Hero -->
+  <div class="premium-hero">
+    <div class="premium-badge">
+      <i class="fa-solid fa-crown"></i> WanderLust Premium
+    </div>
+    <h1 class="premium-title">Travel Smarter with <span>Premium</span></h1>
+    <p class="premium-sub">
+      Unlock unlimited AI features, priority listings, and exclusive stays —
+      all for less than a cup of coffee a day.
+    </p>
+    <div class="premium-price-display">
+      <sup>₹</sup>999<sub>/month</sub>
+    </div>
+  </div>
+
+  <!-- Benefits -->
+  <div class="benefits-grid">
+    <% const benefits = [
+      { icon: "🤖", title: "Unlimited AI Features", desc: "Use Packing List, Local Guide, Budget Estimator, and Description Generator as many times as you want. Free users get 3/day." },
+      { icon: "⭐", title: "Priority Listings", desc: "Your listings appear at the top of search results, getting up to 3x more visibility than standard listings." },
+      { icon: "🔒", title: "Exclusive Stays", desc: "Access premium-only listings that are hidden from free users — handpicked luxury and unique properties." },
+      { icon: "💬", title: "Priority Support", desc: "Skip the queue. Premium members get responses within 2 hours, 7 days a week." },
+    ]; %>
+    <% benefits.forEach(b => { %>
+      <div class="benefit-card">
+        <div class="benefit-icon"><%= b.icon %></div>
+        <p class="benefit-title"><%= b.title %></p>
+        <p class="benefit-desc"><%= b.desc %></p>
+      </div>
+    <% }) %>
+  </div>
+
+  <!-- Payment -->
+  <% if (currUser && currUser.isPremium && currUser.premiumExpiresAt > new Date()) { %>
+    <div class="already-premium">
+      <i class="fa-solid fa-crown"></i>
+      <h3>You're already Premium!</h3>
+      <p>Your membership is active until <strong><%= new Date(currUser.premiumExpiresAt).toLocaleDateString("en-GB", { day:"2-digit", month:"short", year:"numeric" }) %></strong></p>
+    </div>
+
+  <% } else if (currUser) { %>
+    <div class="payment-section">
+      <h2 class="payment-title">Upgrade to Premium</h2>
+      <p class="payment-sub">One-time monthly payment. Cancel anytime. No hidden fees.</p>
+
+      <div class="payment-summary">
+        <div class="payment-summary-label">
+          WanderLust Premium
+          <small>1 month · Instant activation</small>
+        </div>
+        <span class="payment-summary-amount">₹999</span>
+      </div>
+
+      <div class="payment-methods">
+        <!-- Razorpay -->
+        <button class="btn-razorpay" onclick="payWithRazorpay()" id="razorpayBtn">
+          <i class="fa-solid fa-credit-card"></i>
+          Pay with Razorpay
+          <small style="opacity:0.8;font-size:0.75rem">(UPI, Cards, NetBanking)</small>
+        </button>
+
+        <div class="payment-divider">or</div>
+
+        <!-- Stripe -->
+        <button class="btn-stripe" onclick="payWithStripe()" id="stripeBtn">
+          <i class="fa-brands fa-stripe-s"></i>
+          Pay with Stripe
+          <small style="opacity:0.8;font-size:0.75rem">(International Cards)</small>
+        </button>
+      </div>
+
+      <div class="payment-secure">
+        <i class="fa-solid fa-lock"></i>
+        Secured by Razorpay & Stripe. Your payment details are never stored.
+      </div>
+    </div>
+
+  <% } else { %>
+    <div class="already-premium">
+      <i class="fa-solid fa-user-lock"></i>
+      <h3>Login to Upgrade</h3>
+      <p>Please <a href="/login" style="color:var(--sea)">log in</a> to purchase a Premium membership.</p>
+    </div>
+  <% } %>
+
+</div>
+
+<!-- Razorpay SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+  // ── Razorpay payment
+  async function payWithRazorpay() {
+    const btn = document.getElementById("razorpayBtn");
+    btn.disabled     = true;
+    btn.textContent  = "Creating order…";
+
+    try {
+      const res   = await fetch("/payment/razorpay/order", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ type: "premium" }),
+      });
+
+      const { order, keyId } = await res.json();
+
+      const options = {
+        key:         keyId,
+        amount:      order.amount,
+        currency:    order.currency,
+        name:        "WanderLust",
+        description: "Premium Membership — 1 Month",
+        order_id:    order.id,
+        theme:       { color: "#1a6b72" },
+
+        handler: async (response) => {
+          // Verify payment server-side
+          const verifyRes = await fetch("/payment/razorpay/verify", {
+            method:  "POST",
+            headers: { "Content-Type": "application/json" },
+            body:    JSON.stringify({
+              ...response,
+              type: "premium",
+            }),
+          });
+
+          const data = await verifyRes.json();
+          if (data.success) {
+            window.location.href = "/listings";
+          } else {
+            alert("Payment verification failed. Please contact support.");
+          }
+        },
+
+        modal: {
+          ondismiss: () => {
+            btn.disabled    = false;
+            btn.textContent = "Pay with Razorpay";
+          },
+        },
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.open();
+
+    } catch (err) {
+      alert("Could not initiate payment. Please try again.");
+      btn.disabled    = false;
+      btn.textContent = "Pay with Razorpay";
+    }
+  }
+
+  // ── Stripe payment
+  async function payWithStripe() {
+    const btn = document.getElementById("stripeBtn");
+    btn.disabled    = true;
+    btn.textContent = "Redirecting to Stripe…";
+
+    try {
+      const res  = await fetch("/payment/stripe/session", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ type: "premium" }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        window.location.href = data.url;
+      } else {
+        throw new Error(data.error);
+      }
+
+    } catch (err) {
+      alert("Could not initiate payment. Please try again.");
+      btn.disabled    = false;
+      btn.textContent = "Pay with Stripe";
+    }
+  }
+</script>

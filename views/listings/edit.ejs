@@ -1,138 +1,502 @@
+<%# views/listings/edit.ejs %>
 <% layout("/layouts/boilerplate.ejs") %>
-<body class="edit-listing-body container-fluid p-0">
-  <div class="row justify-content-center">
-    <div class="col-md-10 col-lg-8 gsap-form">
-      <h1 class="mb-3 edit-listings-heading text-center">Edit Listing</h1>
-      
-      <form
-        method="post"
-        action="/listings/update/<%= listing._id %>?_method=PUT"
-        novalidate
-        class="needs-validation"
-        enctype="multipart/form-data"
-      >
-        <!-- Title Field -->
-        <div class="mb-3 title">
-          <label for="title" class="form-label">Title</label>
+
+<style>
+  :root {
+    --ink:       #0f1923;
+    --mist:      #f9f7f3;
+    --sand:      #f5f0e8;
+    --sea:       #1a6b72;
+    --sea-light: #e6f4f5;
+    --sea-mid:   #5eb0b8;
+    --stone:     #7a7268;
+    --white:     #ffffff;
+    --danger:    #e74c3c;
+  }
+
+  .edit-page {
+    min-height: 100vh;
+    background: var(--mist);
+    padding: 4rem 5% 6rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .edit-card {
+    background: var(--white);
+    border-radius: 24px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    padding: 2.5rem 3rem;
+    width: 100%;
+    max-width: 680px;
+    height: fit-content;
+  }
+
+  .edit-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  }
+
+  .edit-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sea-mid);
+    margin-bottom: 0.4rem;
+  }
+
+  .edit-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .form-label span {
+    font-weight: 400;
+    color: var(--stone);
+    margin-left: 0.3rem;
+  }
+
+  .form-hint { font-size: 0.78rem; color: var(--stone); margin-top: 0.25rem; }
+
+  .form-input,
+  .form-textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid rgba(0, 0, 0, 0.12);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--ink);
+    background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  .form-input::placeholder,
+  .form-textarea::placeholder { color: rgba(0, 0, 0, 0.28); }
+
+  .form-input:focus,
+  .form-textarea:focus {
+    border-color: var(--sea-mid);
+    box-shadow: 0 0 0 3px rgba(94, 176, 184, 0.15);
+  }
+
+  .form-input.invalid,
+  .form-textarea.invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+  }
+
+  .form-textarea { resize: vertical; min-height: 120px; }
+
+  .form-error {
+    font-size: 0.78rem;
+    color: var(--danger);
+    display: none;
+  }
+
+  .form-input.invalid ~ .form-error,
+  .form-textarea.invalid ~ .form-error { display: block; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 1rem;
+  }
+
+  .img-preview-wrap { position: relative; display: inline-block; }
+
+  .img-preview {
+    width: 100%;
+    max-width: 280px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    display: block;
+  }
+
+  .img-preview-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(15, 25, 35, 0.6);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.2rem 0.6rem;
+    border-radius: 60px;
+    backdrop-filter: blur(4px);
+  }
+
+  .file-upload-wrap {
+    position: relative;
+    border: 1.5px dashed rgba(0, 0, 0, 0.15);
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    background: var(--mist);
+    transition: border-color 0.2s, background 0.2s;
+    cursor: pointer;
+  }
+
+  .file-upload-wrap:hover {
+    border-color: var(--sea-mid);
+    background: var(--sea-light);
+  }
+
+  .file-upload-wrap input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .file-upload-icon { font-size: 1.4rem; color: var(--sea-mid); margin-bottom: 0.5rem; }
+  .file-upload-text { font-size: 0.875rem; color: var(--stone); }
+  .file-upload-text strong { color: var(--sea); }
+  .file-name-display { font-size: 0.78rem; color: var(--sea); margin-top: 0.4rem; font-weight: 500; }
+
+  .btn-submit {
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--sea);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    margin-top: 0.5rem;
+  }
+
+  .btn-submit:hover { background: #155d63; transform: translateY(-1px); }
+
+  .btn-cancel {
+    display: block;
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--stone);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .btn-cancel:hover { color: var(--ink); }
+
+  /* ── AI button ── */
+  .btn-ai-gen {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 60px;
+    background: linear-gradient(135deg, #1a6b72, #5eb0b8);
+    color: #ffffff;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+
+  .btn-ai-gen:hover    { opacity: 0.88; transform: translateY(-1px); }
+  .btn-ai-gen:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .desc-generating {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.82rem;
+    color: var(--sea);
+    font-style: italic;
+  }
+
+  .desc-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(26, 107, 114, 0.2);
+    border-top-color: var(--sea);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .form-textarea.ai-filled {
+    border-color: var(--sea-mid);
+    box-shadow: 0 0 0 3px rgba(94, 176, 184, 0.15);
+    animation: aiPop 0.4s ease;
+  }
+
+  @keyframes aiPop {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.01); }
+    100% { transform: scale(1); }
+  }
+
+  @media (max-width: 600px) {
+    .edit-card { padding: 1.75rem 1.25rem; border-radius: 0; }
+    .form-row  { grid-template-columns: 1fr; }
+    .edit-page { padding: 0; }
+  }
+</style>
+
+<div class="edit-page">
+  <div class="edit-card">
+
+    <div class="edit-header">
+      <p class="edit-eyebrow">Manage listing</p>
+      <h1 class="edit-title">Edit Listing</h1>
+    </div>
+
+    <form
+      method="POST"
+      action="/listings/<%= listing._id %>?_method=PUT"
+      enctype="multipart/form-data"
+      id="editForm"
+      novalidate
+    >
+
+      <!-- Title -->
+      <div class="form-group">
+        <label for="title" class="form-label">Title</label>
+        <input
+          id="title"
+          type="text"
+          name="listing[title]"
+          value="<%= listing.title %>"
+          placeholder="Enter a descriptive title"
+          class="form-input"
+          maxlength="100"
+          required
+        />
+        <span class="form-error">Title is required.</span>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label for="description" class="form-label">
+          Description
+          <button type="button" class="btn-ai-gen" id="genDescBtn" onclick="generateDescription()">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Rewrite with AI
+          </button>
+        </label>
+        <textarea
+          id="description"
+          name="listing[description]"
+          class="form-textarea"
+          rows="4"
+          maxlength="2000"
+          placeholder="Describe what makes this place special"
+          required
+        ><%= listing.description.trim() %></textarea>
+        <span class="form-error">Description is required.</span>
+        <div id="descStatus" style="display:none; margin-top:0.5rem;">
+          <div class="desc-generating">
+            <div class="desc-spinner"></div>
+            <span>Writing your description…</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current image -->
+      <div class="form-group">
+        <label class="form-label">Current Image</label>
+        <div class="img-preview-wrap">
+          <img
+            src="<%= originalImageUrl %>"
+            alt="Current image for <%= listing.title %>"
+            class="img-preview"
+          />
+          <span class="img-preview-badge">Current</span>
+        </div>
+      </div>
+
+      <!-- New image upload -->
+      <div class="form-group">
+        <label class="form-label">Replace Image <span>(optional)</span></label>
+        <div class="file-upload-wrap" id="fileWrap">
+          <input id="image" type="file" name="listing[image]" accept=".jpg,.jpeg,.png,.webp" />
+          <div class="file-upload-icon">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <p class="file-upload-text"><strong>Click to upload</strong> or drag and drop</p>
+          <p class="form-hint" style="margin:0">JPG, PNG, WEBP — max 5 MB</p>
+          <p class="file-name-display" id="fileName"></p>
+        </div>
+      </div>
+
+      <!-- Price & Country -->
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0">
+          <label for="price" class="form-label">Price <span>/ night</span></label>
           <input
-            type="text"
-            value="<%= listing.title %>"
-            placeholder="Enter Title"
-            name="listing[title]"
-            class="form-control"
+            id="price"
+            type="number"
+            name="listing[price]"
+            value="<%= listing.price %>"
+            placeholder="0"
+            class="form-input"
+            min="1"
             required
           />
-          <div class="invalid-feedback">Title is required!</div>
+          <span class="form-error">Enter a valid price.</span>
         </div>
-
-        <!-- Description Field -->
-        <div class="mb-3 description">
-          <label for="description" class="form-label">Description</label>
-          <textarea
+        <div class="form-group" style="margin-bottom:0">
+          <label for="country" class="form-label">Country</label>
+          <input
+            id="country"
             type="text"
-            placeholder="Enter description"
-            name="listing[description]"
-            class="form-control"
+            name="listing[country]"
+            value="<%= listing.country %>"
+            placeholder="e.g. India"
+            class="form-input"
             required
-          >
-            <%= listing.description %>
-          </textarea>
-          <div class="invalid-feedback">Description is required!</div>
+          />
+          <span class="form-error">Country is required.</span>
         </div>
+      </div>
 
-     <!-- Old Image Display -->
-<div class="mb-3 oldimage">
-  <label for="image" class="form-label">Current Image</label>
-  <div class="d-flex justify-content-center">
-    <img
-      src="<%= originalImageUrl %>"
-      alt="current image"
-      class="img-fluid"
-      style="max-width: 250px; border-radius: 8px;"
-    />
+      <!-- Location -->
+      <div class="form-group" style="margin-top:1.5rem">
+        <label for="location" class="form-label">Location</label>
+        <input
+          id="location"
+          type="text"
+          name="listing[location]"
+          value="<%= listing.location %>"
+          placeholder="e.g. Goa, India"
+          class="form-input"
+          required
+        />
+        <span class="form-error">Location is required.</span>
+      </div>
+
+      <!-- Actions -->
+      <button type="submit" class="btn-submit">
+        <i class="fa-solid fa-floppy-disk" style="margin-right:0.5rem"></i>
+        Save Changes
+      </button>
+      <a href="/listings/<%= listing._id %>" class="btn-cancel">
+        Cancel — back to listing
+      </a>
+
+    </form>
   </div>
-  <small class="text-muted d-block text-center mt-2">
-    This is the current image for your listing.
-  </small>
 </div>
 
+<script>
+  (() => {
+    const fileInput = document.getElementById("image");
+    const fileName  = document.getElementById("fileName");
 
-        <!-- Image Upload Field -->
-        <div class="mb-3 image">
-          <label for="image" class="form-label">Upload New Image (Optional)</label>
-          <input
-            type="file"
-            name="listing[image]"
-            class="form-control"
-          />
-          <div class="invalid-feedback">Image is required!</div>
-        </div>
+    fileInput?.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      fileName.textContent = file ? `Selected: ${file.name}` : "";
+    });
 
-        <!-- Price and Country Fields -->
-        <div class="row price-country">
-          <div class="col-md-4 mb-3">
-            <label for="price" class="form-label">Price (₹)</label>
-            <input
-              type="number"
-              value="<%= listing.price %>"
-              placeholder="Enter price"
-              name="listing[price]"
-              class="form-control"
-              required
-            />
-            <div class="invalid-feedback">Price is required!</div>
-          </div>
+    const form   = document.getElementById("editForm");
+    const inputs = form.querySelectorAll("[required]");
 
-          <div class="col-md-8 mb-3">
-            <label for="country" class="form-label">Country</label>
-            <input
-              type="text"
-              value="<%= listing.country %>"
-              placeholder="Enter country"
-              name="listing[country]"
-              class="form-control"
-              required
-            />
-            <div class="invalid-feedback">Country is required!</div>
-          </div>
-        </div>
+    const validate = (input) => {
+      const invalid = !input.value.trim();
+      input.classList.toggle("invalid", invalid);
+      return !invalid;
+    };
 
-        <!-- Location Field -->
-        <div class="mb-3 location">
-          <label for="location" class="form-label">Location</label>
-          <input
-            type="text"
-            value="<%= listing.location %>"
-            placeholder="Enter location"
-            name="listing[location]"
-            class="form-control"
-            required
-          />
-          <div class="invalid-feedback">Location is required!</div>
-        </div>
+    inputs.forEach((input) => {
+      input.addEventListener("blur",  () => validate(input));
+      input.addEventListener("input", () => {
+        if (input.classList.contains("invalid")) validate(input);
+      });
+    });
 
-        <!-- Submit Button -->
-        <button class="btn btn-dark edit-btn mt-3 mb-3 w-100">Update Listing</button>
-      </form>
-    </div>
-  </div>
+    form.addEventListener("submit", (e) => {
+      // Trim all text inputs before validation
+      form.querySelectorAll("input[type='text'], textarea").forEach(el => {
+        el.value = el.value.trim();
+      });
 
-  <script>
-    // Example of form validation, can be customized based on your needs.
-    (function () {
-      'use strict';
-      window.addEventListener('load', function () {
-        const forms = document.getElementsByClassName('needs-validation');
-        Array.prototype.filter.call(forms, function (form) {
-          form.addEventListener('submit', function (event) {
-            if (form.checkValidity() === false) {
-              event.preventDefault();
-              event.stopPropagation();
-            }
-            form.classList.add('was-validated');
-          }, false);
-        });
-      }, false);
-    })();
-  </script>
-</body>
+      let valid = true;
+      inputs.forEach((input) => { if (!validate(input)) valid = false; });
+      if (!valid) e.preventDefault();
+    });
+  })();
+
+  // ── AI Description Generator
+  async function generateDescription() {
+    const btn      = document.getElementById("genDescBtn");
+    const textarea = document.getElementById("description");
+    const status   = document.getElementById("descStatus");
+
+    const title    = document.getElementById("title")?.value?.trim();
+    const location = document.getElementById("location")?.value?.trim();
+    const country  = document.getElementById("country")?.value?.trim();
+    const price    = document.getElementById("price")?.value?.trim();
+
+    if (!title)    { alert("Please enter a title first.");    document.getElementById("title").focus();    return; }
+    if (!location) { alert("Please enter a location first."); document.getElementById("location").focus(); return; }
+    if (!country)  { alert("Please enter a country first.");  document.getElementById("country").focus();  return; }
+
+    btn.disabled           = true;
+    status.style.display   = "block";
+    textarea.style.opacity = "0.5";
+
+    try {
+      const res  = await fetch("/packing/description", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ title, location, country, price }),
+      });
+
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || "Unknown error");
+
+      // Trim to avoid whitespace validation errors
+      textarea.value = data.description.trim();
+
+      textarea.classList.add("ai-filled");
+      textarea.addEventListener("input", () => {
+        textarea.classList.remove("ai-filled");
+      }, { once: true });
+
+    } catch (err) {
+      alert(err.message || "Could not generate description. Please try again.");
+    } finally {
+      btn.disabled           = false;
+      status.style.display   = "none";
+      textarea.style.opacity = "1";
+    }
+  }
+</script>

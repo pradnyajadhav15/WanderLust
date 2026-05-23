@@ -1,172 +1,1932 @@
+<%# views/listings/show.ejs %>
+<% layout("/layouts/boilerplate.ejs") %>
+
+
+<%
+  const listing      = individualListings;
+  const isOwner      = currUser?._id?.equals(listing.owner?._id);
+  const imageUrl     = listing.image?.url || listing.image;
+  const coords       = listing.geometry?.coordinates;
+%>
+
 <style>
-  .custom-review-bg {
-  background-color: #b3e5fc !important;
-  color: #212529;
+  :root {
+    --ink:       #0f1923;
+    --mist:      #f9f7f3;
+    --sand:      #f5f0e8;
+    --sea:       #1a6b72;
+    --sea-light: #e6f4f5;
+    --sea-mid:   #5eb0b8;
+    --stone:     #7a7268;
+    --white:     #ffffff;
+    --danger:    #e74c3c;
+    --success:   #27ae60;
+  }
+
+  /* ── Page ── */
+  .show-page {
+    min-height: 100vh;
+    background: var(--mist);
+    padding: 3rem 5% 6rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── Hero card ── */
+  .listing-hero {
+    background: var(--white);
+    border-radius: 24px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  }
+
+  .hero-img-wrap { position: relative; min-height: 360px; }
+
+  .hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-owner-badge {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    background: rgba(15, 25, 35, 0.65);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 0.35rem 0.85rem;
+    border-radius: 60px;
+  }
+
+  /* ── Details pane ── */
+  .hero-details {
+    padding: 2.25rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sea-mid);
+  }
+
+  .hero-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .hero-location {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--stone);
+  }
+
+  .hero-location svg { flex-shrink: 0; opacity: 0.6; }
+
+  .hero-price {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    background: var(--sea-light);
+    color: var(--sea);
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    align-self: flex-start;
+  }
+
+  .hero-price span {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--stone);
+  }
+
+  .hero-desc {
+    font-size: 0.9rem;
+    color: var(--stone);
+    line-height: 1.7;
+    flex: 1;
+  }
+
+  /* ── Buttons ── */
+  .btn-book {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.75rem;
+    border-radius: 60px;
+    background: var(--sea);
+    color: var(--white);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    align-self: flex-start;
+  }
+
+  .btn-book:hover { background: #155d63; transform: translateY(-1px); }
+
+  .owner-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.5rem;
+    border-radius: 60px;
+    background: var(--white);
+    border: 1.5px solid rgba(0, 0, 0, 0.12);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+
+  .btn-edit:hover {
+    border-color: var(--sea-mid);
+    color: var(--sea);
+    background: var(--sea-light);
+  }
+
+  .btn-delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.5rem;
+    border-radius: 60px;
+    background: rgba(231, 76, 60, 0.08);
+    border: 1.5px solid rgba(231, 76, 60, 0.3);
+    color: var(--danger);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .btn-delete:hover {
+    background: rgba(231, 76, 60, 0.15);
+    border-color: var(--danger);
+  }
+
+  /* ── Map ── */
+  .map-section { margin-top: 2.5rem; }
+
+  .map-wrap {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  }
+
+  #map { height: 340px; }
+
+  /* ── Section divider ── */
+  .section-divider {
+    border: none;
+    border-top: 1px solid rgba(0, 0, 0, 0.07);
+    margin: 2.5rem 0;
+  }
+
+  .section-heading {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+
+
+
+
+
+
+/* ── Review form ── */
+.review-form-card {
+  background: var(--white);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 16px;
+  padding: 1.75rem;
+  max-width: 680px;
 }
 
-.custom-review-bg {
-  background-color: #b3e0ff;
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1.1rem;
 }
 
-
-.custom-review-bg .form-control,
-.custom-review-bg textarea {
-  background-color: #e1f5fe;
-
-  border: 1px solid #90caf9;
+.form-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--stone);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.custom-review-bg .form-control:focus,
-.custom-review-bg textarea:focus {
-  border-color: #0288d1;
-  box-shadow: 0 0 0 0.2rem rgba(2, 136, 209, 0.25);
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--mist);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
 }
 
+.form-input:focus,
+.form-textarea:focus {
+  border-color: var(--sea-mid);
+  background: var(--white);
+}
 
-.btn-bookListing-outline-custom {
-  color: #01579b;
-  border: 2px solid #01579b;
-  background-color: transparent;
-  padding: 0.5rem 1.25rem;
-  border-radius: 0.5rem;
+.form-input.invalid,
+.form-textarea.invalid {
+  border-color: var(--danger);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.form-error {
+  font-size: 0.75rem;
+  color: var(--danger);
+  display: none;
+}
+
+.form-input.invalid ~ .form-error,
+.form-textarea.invalid ~ .form-error { display: block; }
+
+.btn-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.5rem;
+  border-radius: 8px;
+  background: var(--sea);
+  color: var(--white);
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
   font-weight: 500;
-  transition: all 0.3s ease;
+  cursor: pointer;
+  transition: background 0.2s;
 }
 
-.btn-bookListing-outline-custom:hover {
-  background-color: #01579b;
-  color: #fff;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(1, 87, 155, 0.2);
+.btn-submit:hover { background: #155d63; }
+
+/* ── Reviews grid ── */
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.review-card {
+  background: var(--white);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: box-shadow 0.2s;
+}
+
+.review-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+}
+
+.review-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.review-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sea-light);
+  color: var(--sea);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  border: 1px solid rgba(26, 107, 114, 0.15);
+}
+
+.review-author {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+}
+
+.review-stars {
+  font-size: 0.72rem;
+  color: #f5a623;
+  letter-spacing: 1px;
+  margin-top: 0.1rem;
+}
+
+.review-comment {
+  font-size: 0.875rem;
+  color: var(--stone);
+  line-height: 1.65;
+  margin: 0;
+  flex: 1;
+}
+
+.btn-del-review {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid rgba(231, 76, 60, 0.2);
+  color: var(--danger);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background 0.15s, border-color 0.15s;
+  align-self: flex-start;
+  opacity: 0.7;
+}
+
+.btn-del-review:hover {
+  background: rgba(231, 76, 60, 0.06);
+  border-color: var(--danger);
+  opacity: 1;
+}
+
+/* ── Empty reviews ── */
+.no-reviews {
+  background: var(--white);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 12px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  color: var(--stone);
+  font-size: 0.9rem;
+}
+
+.no-reviews i {
+  font-size: 1.4rem;
+  color: rgba(0, 0, 0, 0.15);
+  display: block;
+  margin-bottom: 0.6rem;
+}
+
+
+
+
+
+
+
+
+
+
+/* 
+  ── Review form ──
+  .review-form-card {
+    background: var(--white);
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    border-radius: 20px;
+    padding: 2rem;
+    max-width: 680px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .form-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .form-input,
+  .form-textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid rgba(0, 0, 0, 0.12);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--ink);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-input:focus,
+  .form-textarea:focus {
+    border-color: var(--sea-mid);
+    box-shadow: 0 0 0 3px rgba(94, 176, 184, 0.15);
+  }
+
+  .form-input.invalid,
+  .form-textarea.invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+  }
+
+  .form-textarea { resize: vertical; min-height: 110px; }
+
+  .form-error {
+    font-size: 0.78rem;
+    color: var(--danger);
+    display: none;
+  }
+
+  .form-input.invalid ~ .form-error,
+  .form-textarea.invalid ~ .form-error { display: block; }
+
+  .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.75rem;
+    border-radius: 60px;
+    background: var(--sea);
+    color: var(--white);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-submit:hover { background: #155d63; transform: translateY(-1px); }
+
+  /* ── Reviews grid ── */
+  /* .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .review-card {
+    background: var(--ink);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .review-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .review-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--sea);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .review-author {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #e8e4df;
+    margin: 0;
+  }
+
+  .review-stars {
+    font-size: 0.78rem;
+    color: #f5a623;
+    letter-spacing: 1px;
+  }
+
+  .review-comment {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.55);
+    line-height: 1.7;
+    margin: 0;
+    flex: 1;
+  }
+
+  .btn-del-review {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 60px;
+    background: rgba(231, 76, 60, 0.12);
+    border: 1px solid rgba(231, 76, 60, 0.25);
+    color: #f1998e;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s;
+    align-self: flex-start;
+  }
+
+  .btn-del-review:hover { background: rgba(231, 76, 60, 0.25); }
+
+  /* ── Empty reviews ── */
+  /* .no-reviews {
+    background: var(--white);
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    color: var(--stone);
+    font-size: 0.95rem;
+  }
+
+  .no-reviews i {
+    font-size: 1.8rem;
+    color: var(--sea-mid);
+    display: block;
+    margin-bottom: 0.75rem;
+  } */ 
+
+  /* ── Booking modal ── */
+  .wl-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 25, 35, 0.7);
+    z-index: 1050;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .wl-modal-overlay.active { display: flex; }
+
+  .wl-modal {
+    background: var(--white);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 480px;
+    overflow: hidden;
+    animation: modalIn 0.25s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .wl-modal-header {
+    padding: 1.5rem 1.75rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .wl-modal-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .wl-modal-title i { color: var(--sea); font-size: 1rem; }
+
+  .wl-modal-close {
+    background: var(--mist);
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--stone);
+    transition: background 0.2s;
+  }
+
+  .wl-modal-close:hover { background: var(--sand); }
+
+  .wl-modal-body { padding: 1.5rem 1.75rem; }
+
+  .wl-modal-footer {
+    padding: 1.25rem 1.75rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.07);
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    background: var(--mist);
+  }
+
+  .btn-confirm {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.75rem;
+    border-radius: 60px;
+    background: var(--success);
+    color: var(--white);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-confirm:hover { background: #1e8449; }
+
+  /* ── Responsive ── */
+  @media (max-width: 680px) {
+    .listing-hero { grid-template-columns: 1fr; }
+    .hero-img-wrap { min-height: 240px; }
+    .show-page { padding: 0 0 4rem; }
+    .hero-details { padding: 1.5rem; }
+    .review-form-card { border-radius: 0; }
+  }
+
+
+
+  /* ── Packing button ── */
+.btn-pack {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.75rem;
+  border-radius: 60px;
+  background: var(--sand);
+  color: var(--ink);
+  border: 1.5px solid rgba(0, 0, 0, 0.1);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+.btn-pack:hover {
+  background: var(--sea-light);
+  border-color: var(--sea-mid);
+  color: var(--sea);
+  transform: translateY(-1px);
+}
+
+/* ── Spinner ── */
+.pack-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(26, 107, 114, 0.15);
+  border-top-color: var(--sea);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Packing result ── */
+.pack-destination {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+}
+
+.pack-season {
+  font-size: 0.82rem;
+  color: var(--stone);
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(0,0,0,0.07);
+}
+
+.pack-category {
+  margin-bottom: 1.25rem;
+}
+
+.pack-category-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin-bottom: 0.6rem;
+}
+
+.pack-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pack-item {
+  background: var(--mist);
+  border: 1px solid rgba(0,0,0,0.07);
+  border-radius: 60px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.82rem;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  transition: background 0.15s;
+  user-select: none;
+}
+
+.pack-item:hover { background: var(--sand); }
+
+.pack-item.checked {
+  background: var(--sea-light);
+  border-color: var(--sea-mid);
+  color: var(--sea);
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.pack-item .check-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.pack-item.checked .check-dot {
+  background: var(--sea);
+  border-color: var(--sea);
+}
+
+.pack-pro-tip {
+  background: var(--sea-light);
+  border: 1px solid rgba(94,176,184,0.3);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  font-size: 0.85rem;
+  color: var(--sea);
+  line-height: 1.6;
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.pack-pro-tip i { flex-shrink: 0; margin-top: 2px; }
+
+
+
+/* ── Explore Nearby button ── */
+.btn-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.75rem;
+  border-radius: 60px;
+  background: var(--sea-light);
+  color: var(--sea);
+  border: 1.5px solid rgba(26, 107, 114, 0.2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+.btn-guide:hover {
+  background: var(--sea);
+  color: var(--white);
+  border-color: var(--sea);
+  transform: translateY(-1px);
+}
+
+/* ── Guide result ── */
+.guide-area {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+}
+
+.guide-tagline {
+  font-size: 0.875rem;
+  color: var(--stone);
+  line-height: 1.6;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(0,0,0,0.07);
+}
+
+.guide-section {
+  margin-bottom: 1.5rem;
+}
+
+.guide-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin-bottom: 0.75rem;
+}
+
+.guide-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.guide-item {
+  background: var(--mist);
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.guide-item:hover {
+  background: var(--sea-light);
+  border-color: rgba(94,176,184,0.3);
+}
+
+.guide-item-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.2rem;
+}
+
+.guide-item-detail {
+  font-size: 0.8rem;
+  color: var(--stone);
+  line-height: 1.5;
+}
+
+.guide-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(0,0,0,0.07);
+}
+
+.guide-footer-card {
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.guide-avoid {
+  background: rgba(231, 76, 60, 0.07);
+  border: 1px solid rgba(231, 76, 60, 0.15);
+  color: var(--ink);
+}
+
+.guide-avoid strong { color: var(--danger); display: block; margin-bottom: 0.2rem; }
+
+.guide-best-time {
+  background: var(--sea-light);
+  border: 1px solid rgba(94,176,184,0.25);
+  color: var(--ink);
+}
+
+.guide-best-time strong { color: var(--sea); display: block; margin-bottom: 0.2rem; }
+
+
+/* ── Budget button ── */
+.btn-budget {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.75rem;
+  border-radius: 60px;
+  background: var(--sand);
+  color: var(--ink);
+  border: 1.5px solid rgba(0, 0, 0, 0.1);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+.btn-budget:hover {
+  background: #fef3e2;
+  border-color: #f39c12;
+  color: #d68910;
+  transform: translateY(-1px);
+}
+
+/* ── Budget modal inputs ── */
+.budget-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+  letter-spacing: 0.03em;
+}
+
+.budget-input {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: var(--mist);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.budget-input:focus {
+  border-color: var(--sea-mid);
+  box-shadow: 0 0 0 3px rgba(94, 176, 184, 0.15);
+  background: var(--white);
+}
+
+/* ── Live preview row ── */
+.budget-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--sea-light);
+  border: 1px solid rgba(94, 176, 184, 0.25);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--ink);
+  margin-bottom: 1.25rem;
+}
+
+.budget-preview-row strong { color: var(--sea); }
+
+/* ── Calculate button ── */
+.btn-budget-calc {
+  width: 100%;
+  padding: 0.85rem;
+  background: var(--sea);
+  color: var(--white);
+  border: none;
+  border-radius: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.btn-budget-calc:hover { background: #155d63; transform: translateY(-1px); }
+
+/* ── Budget result ── */
+.budget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.budget-dest {
+  font-family: 'Fraunces', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.budget-meta {
+  font-size: 0.78rem;
+  color: var(--stone);
+  margin-top: 0.15rem;
+}
+
+.budget-level-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.85rem;
+  border-radius: 60px;
+}
+
+.level-budget    { background: #edfaf3; color: #1e8449; }
+.level-mid-range { background: #fef9e7; color: #d68910; }
+.level-luxury    { background: var(--sea-light); color: var(--sea); }
+
+/* ── Budget items ── */
+.budget-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.budget-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--mist);
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+.budget-item.fixed {
+  background: var(--sea-light);
+  border-color: rgba(94, 176, 184, 0.25);
+}
+
+.budget-item-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+.budget-item-info { flex: 1; }
+
+.budget-item-cat {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.budget-item-note {
+  font-size: 0.75rem;
+  color: var(--stone);
+  margin-top: 0.1rem;
+}
+
+.budget-item-amount {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+/* ── Total row ── */
+.budget-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: var(--ink);
+  border-radius: 14px;
+  margin-bottom: 1rem;
+}
+
+.budget-total-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.7);
+}
+
+.budget-total-label span {
+  display: block;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.45);
+  margin-top: 0.15rem;
+}
+
+.budget-total-amount {
+  font-family: 'Fraunces', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--white);
+}
+
+/* ── Tips ── */
+.budget-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.budget-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--stone);
+  line-height: 1.5;
+  padding: 0.6rem 0.85rem;
+  background: var(--sand);
+  border-radius: 10px;
+}
+
+.budget-tip i { color: #f39c12; font-size: 0.78rem; margin-top: 2px; flex-shrink: 0; }
+
+/* ── Recalculate button ── */
+.btn-recalc {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.7rem;
+  background: transparent;
+  color: var(--stone);
+  border: 1.5px solid rgba(0,0,0,0.1);
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-recalc:hover { border-color: var(--sea-mid); color: var(--sea); }
+
+/* ── Weather widget ── */
+.weather-card {
+  background: linear-gradient(135deg, #1a6b72, #0e4a50);
+  border-radius: 20px;
+  padding: 1.5rem;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+}
+
+.weather-left { display: flex; flex-direction: column; gap: 0.25rem; }
+
+.weather-location {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+}
+
+.weather-temp {
+  font-family: 'Fraunces', serif;
+  font-size: 2.8rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.weather-desc {
+  font-size: 0.875rem;
+  color: rgba(255,255,255,0.75);
+  text-transform: capitalize;
+}
+
+.weather-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-end;
+}
+
+.weather-stat {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.7);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.weather-icon {
+  font-size: 3rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.2));
+}
+
+.weather-forecast {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  width: 100%;
+}
+
+.forecast-day {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.forecast-day-name {
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.5);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.forecast-day-icon { font-size: 1.2rem; }
+
+.forecast-day-temp {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.weather-loading {
+  text-align: center;
+  padding: 1.5rem;
+  color: rgba(255,255,255,0.6);
+  font-size: 0.875rem;
+  width: 100%;
+}
+
+.weather-error {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.5);
+  text-align: center;
+  width: 100%;
+  padding: 0.5rem;
+}
+
+/* ── Distance calculator ── */
+.distance-card {
+  background: var(--white);
+  border-radius: 20px;
+  border: 1px solid rgba(0,0,0,0.07);
+  padding: 1.75rem;
+  margin-top: 1.5rem;
+}
+
+.distance-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.3rem;
+}
+
+.distance-sub {
+  font-size: 0.82rem;
+  color: var(--stone);
+  margin-bottom: 1.25rem;
+}
+
+.distance-input-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.distance-input {
+  flex: 1;
+  min-width: 180px;
+  padding: 0.7rem 1rem;
+  border: 1.5px solid rgba(0,0,0,0.12);
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--mist);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.distance-input:focus {
+  border-color: var(--sea-mid);
+  box-shadow: 0 0 0 3px rgba(94,176,184,0.15);
+  background: var(--white);
+}
+
+.btn-distance {
+  padding: 0.7rem 1.4rem;
+  background: var(--sea);
+  color: var(--white);
+  border: none;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.btn-distance:hover { background: #155d63; }
+.btn-distance:disabled { background: #b0c4c6; cursor: not-allowed; }
+
+.distance-results {
+  display: none;
+  margin-top: 1.25rem;
+  display: none;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.distance-results.visible { display: flex; }
+
+.distance-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--mist);
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+
+.distance-row-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--sea-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.distance-row-info { flex: 1; }
+.distance-row-mode { font-weight: 600; color: var(--ink); font-size: 0.82rem; }
+.distance-row-detail { color: var(--stone); font-size: 0.78rem; margin-top: 0.1rem; }
+.distance-row-value { font-weight: 700; color: var(--sea); font-size: 0.9rem; }
+
+.distance-error {
+  font-size: 0.82rem;
+  color: var(--danger);
+  margin-top: 0.75rem;
+  display: none;
+}
+
+.distance-error.visible { display: block; }
+
+/* ── Nearby listings ── */
+.nearby-section { margin-top: 2.5rem; }
+
+.nearby-map-wrap {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.08);
+  margin-bottom: 1.5rem;
+}
+
+#nearbyMap { height: 280px; }
+
+.nearby-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.nearby-card {
+  background: var(--white);
+  border-radius: 16px;
+  border: 1px solid rgba(0,0,0,0.07);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: block;
+}
+
+.nearby-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.09);
+  color: inherit;
+}
+
+.nearby-card-img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  display: block;
+}
+
+.nearby-card-body { padding: 0.85rem; }
+
+.nearby-card-title {
+  font-family: 'Fraunces', serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nearby-card-loc {
+  font-size: 0.75rem;
+  color: var(--stone);
+  margin-bottom: 0.3rem;
+}
+
+.nearby-card-price {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--sea);
+}
+
+.no-nearby {
+  text-align: center;
+  padding: 2rem;
+  color: var(--stone);
+  font-size: 0.9rem;
+  background: var(--mist);
+  border-radius: 16px;
 }
 
 </style>
 
 
-<% layout("/layouts/boilerplate.ejs") %>
-<body class="show-page-body container-fluid p-0">
-  <div class="container py-5">
-    <!-- Listing Information -->
-    <h1 class="mb-4 text-center information-heading individual-list-heading">
-      Listing Details
-    </h1>
-    <div
-      class="card show-card shadow-lg border-0 rounded-4 p-4 individual-list-card"
-    >
-      <div class="row g-4">
-        <!-- Image Section -->
-        <div class="col-md-6">
-          <img
-            src="<%= individualListings.image.url %>"
-            class="card-img-top show-img rounded-3 shadow-sm individual-list-img"
-            alt="Listing Image"
-          />
-        </div>
-        <!-- Details Section -->
-        <div class="col-md-6 individual-list-card-details">
-          <div class="card-body mb-2">
-            <h2 class="fw-bold"><%= individualListings.title %></h2>
-            <p>
-              <b>Owner:</b>
-              <i>
-                <%= individualListings.owner ? individualListings.owner.username : "Unknown" %>
-              </i>
-            </p>
-            <p>
-              <b>Price:</b> ₹<%= individualListings.price.toLocaleString("en-IN") %>/ night
-            </p>
-            <p><b>Description:</b> <%= individualListings.description %></p>
-            <p>
-              <b>Location:</b> <%= individualListings.location %>, <%= individualListings.country %>
-            </p>
-            <form action="/bookings">
-              <!-- Trigger Button -->
-              <button
-              type="button"
-              class="btn btn-bookListing-outline-custom"
-              data-bs-toggle="modal"
-              data-bs-target="#bookingModal"
-              title="Book this listing"
-            >
-              <i class="fa-solid fa-calendar-check me-2"></i> Book Listing
-            </button>
-            
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="show-page">
+
+  <!-- ── Hero card ──────────────────────────────────────────────────────────── -->
+  <div class="listing-hero">
+
+    <div class="hero-img-wrap">
+      <img
+        src="<%= imageUrl %>"
+        alt="<%= listing.title %>"
+        class="hero-img"
+        loading="eager"
+      />
+      <span class="hero-owner-badge">
+        <i class="fa-regular fa-user" aria-hidden="true" style="font-size:0.7rem;margin-right:4px"></i>
+        <%= listing.owner?.username ?? "Unknown" %>
+      </span>
     </div>
 
-    <!-- Edit & Delete Buttons -->
-    <% if(currUser && currUser._id.equals(individualListings.owner._id)){ %>
-    <div class="d-flex justify-content-center mt-4 owner-buttons">
-      <a
-        href="/listings/edit/<%= individualListings._id %>"
-        class="btn btn-primary mx-2 px-4"
-      >
-        Edit
+    <div class="hero-details">
+      <p class="hero-eyebrow">Listing details</p>
+      <h1 class="hero-title"><%= listing.title %></h1>
+
+      <p class="hero-location">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <%= listing.location %>, <%= listing.country %>
+      </p>
+
+      <div class="hero-price">
+        &#8377;<%= listing.price.toLocaleString("en-IN") %>
+        <span>/ night</span>
+      </div>
+
+      <p class="hero-desc"><%= listing.description %></p>
+
+      <% if (currUser) { %>
+        <button
+          type="button"
+          class="btn-book"
+          aria-haspopup="dialog"
+          aria-controls="bookingModal"
+          onclick="document.getElementById('bookingModal').classList.add('active')"
+        >
+          <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Book This Stay
+        </button>
+      <% } else { %>
+        <a href="/login" class="btn-book" style="text-decoration:none">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i> Log in to Book
+        </a>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- ── Owner actions ──────────────────────────────────────────────────────── -->
+  <%# isOwner uses optional chaining — safe for guests (currUser is null) %>
+  <% if (isOwner) { %>
+    <div class="owner-actions">
+      <a href="/listings/<%= listing._id %>/edit" class="btn-edit">
+        <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit Listing
       </a>
       <form
-        action="/listings/<%= individualListings._id %>?_method=DELETE"
-        method="post"
+        action="/listings/<%= listing._id %>?_method=DELETE"
+        method="POST"
+        onsubmit="return confirm('Delete this listing? This cannot be undone.')"
       >
-        <button class="btn btn-danger mx-2 px-4" onclick="return confirm('Are you sure you want to delete this listing?');">
-          Delete
+        <button type="submit" class="btn-delete">
+          <i class="fa-solid fa-trash" aria-hidden="true"></i> Delete Listing
         </button>
       </form>
     </div>
-    <% } %>
+  <% } %> 
 
-    <!-- Map Section -->
-    <div class="col-12 mt-5">
+
+
+<!-- ── AI Buttons row ── -->
+<div style="display:flex; justify-content:center; gap:0.75rem; margin-top:1.75rem; flex-wrap:wrap;">
+  <button
+    type="button"
+    class="btn-pack"
+    id="packingBtn"
+    onclick="generatePackingList()"
+    data-title="<%= individualListings.title %>"
+    data-location="<%= individualListings.location %>"
+    data-country="<%= individualListings.country %>"
+    data-category="<%= individualListings.category %>"
+    data-description="<%= individualListings.description.slice(0, 300) %>"
+  >
+    <i class="fa-solid fa-bag-shopping"></i> What to Pack?
+  </button>
+
+  <button
+    type="button"
+    class="btn-guide"
+    id="guideBtn"
+    onclick="generateLocalGuide()"
+    data-title="<%= individualListings.title %>"
+    data-location="<%= individualListings.location %>"
+    data-country="<%= individualListings.country %>"
+    data-category="<%= individualListings.category %>"
+    data-description="<%= individualListings.description.slice(0, 300) %>"
+  >
+    <i class="fa-solid fa-map-location-dot"></i> Explore Nearby
+  </button>
+
+  <button
+    type="button"
+    class="btn-budget"
+    id="budgetBtn"
+    onclick="openBudgetModal()"
+    data-title="<%= individualListings.title %>"
+    data-location="<%= individualListings.location %>"
+    data-country="<%= individualListings.country %>"
+    data-category="<%= individualListings.category %>"
+    data-price="<%= individualListings.price %>"
+  >
+    <i class="fa-solid fa-calculator"></i> Trip Budget
+  </button>
+</div>
+
+<!-- Packing list modal -->
+<div class="wl-modal-overlay" id="packingModal" onclick="if(event.target===this)closePackingModal()">
+  <div class="wl-modal" role="dialog" aria-modal="true" aria-labelledby="packingTitle" style="max-width:560px">
+
+    <div class="wl-modal-header">
+      <h2 class="wl-modal-title" id="packingTitle">
+        <i class="fa-solid fa-bag-shopping"></i> Packing List
+      </h2>
+      <button class="wl-modal-close" onclick="closePackingModal()" aria-label="Close">&#x2715;</button>
+    </div>
+
+    <div class="wl-modal-body" id="packingBody" style="max-height:70vh; overflow-y:auto;">
+
+      <!-- Loading state -->
+      <div id="packingLoading" style="text-align:center; padding:3rem 1rem;">
+        <div class="pack-spinner"></div>
+        <p style="margin-top:1rem; color:var(--stone); font-size:0.9rem;">
+          Generating your personalised packing list…
+        </p>
+      </div>
+
+      <!-- Result state -->
+      <div id="packingResult" style="display:none;"></div>
+
+      <!-- Error state -->
+      <div id="packingError" style="display:none; text-align:center; padding:2rem;">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size:2rem; color:var(--danger); margin-bottom:0.75rem; display:block;"></i>
+        <p style="color:var(--danger); font-size:0.9rem;" id="packingErrorMsg">Something went wrong.</p>
+        <button onclick="generatePackingList()" class="btn-submit" style="margin-top:1rem; width:auto; padding:0.6rem 1.5rem;">
+          Try Again
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div> 
+
+
+<!-- ── Local Guide Modal ── -->
+<div class="wl-modal-overlay" id="guideModal" onclick="if(event.target===this)closeGuideModal()">
+  <div class="wl-modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle" style="max-width:600px">
+
+    <div class="wl-modal-header">
+      <h2 class="wl-modal-title" id="guideTitle">
+        <i class="fa-solid fa-map-location-dot"></i> Local Guide
+      </h2>
+      <button class="wl-modal-close" onclick="closeGuideModal()" aria-label="Close">&#x2715;</button>
+    </div>
+
+    <div class="wl-modal-body" id="guideBody" style="max-height:72vh; overflow-y:auto;">
+
+      <!-- Loading -->
+      <div id="guideLoading" style="text-align:center; padding:3rem 1rem;">
+        <div class="pack-spinner"></div>
+        <p style="margin-top:1rem; color:var(--stone); font-size:0.9rem;">
+          Exploring the neighbourhood for you…
+        </p>
+      </div>
+
+      <!-- Result -->
+      <div id="guideResult" style="display:none;"></div>
+
+      <!-- Error -->
+      <div id="guideError" style="display:none; text-align:center; padding:2rem;">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size:2rem; color:var(--danger); margin-bottom:0.75rem; display:block;"></i>
+        <p style="color:var(--danger); font-size:0.9rem;" id="guideErrorMsg">Something went wrong.</p>
+        <button onclick="generateLocalGuide()" class="btn-submit" style="margin-top:1rem; width:auto; padding:0.6rem 1.5rem;">
+          Try Again
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ── Budget Modal ── -->
+<div class="wl-modal-overlay" id="budgetModal" onclick="if(event.target===this)closeBudgetModal()">
+  <div class="wl-modal" role="dialog" aria-modal="true" aria-labelledby="budgetTitle" style="max-width:560px">
+
+    <div class="wl-modal-header">
+      <h2 class="wl-modal-title" id="budgetTitle">
+        <i class="fa-solid fa-calculator"></i> Trip Budget Estimator
+      </h2>
+      <button class="wl-modal-close" onclick="closeBudgetModal()" aria-label="Close">&#x2715;</button>
+    </div>
+
+    <div class="wl-modal-body" style="max-height:75vh; overflow-y:auto;">
+
+      <!-- Input form — shown first -->
+      <div id="budgetForm">
+        <p style="font-size:0.875rem; color:var(--stone); margin-bottom:1.5rem; line-height:1.6;">
+          Enter your trip details and we'll estimate the full cost of your stay.
+        </p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.25rem;">
+          <div>
+            <label class="budget-label">Number of Nights</label>
+            <input
+              type="number"
+              id="budgetNights"
+              class="budget-input"
+              min="1"
+              max="30"
+              value="3"
+              placeholder="e.g. 3"
+            />
+          </div>
+          <div>
+            <label class="budget-label">Number of Guests</label>
+            <input
+              type="number"
+              id="budgetGuests"
+              class="budget-input"
+              min="1"
+              max="10"
+              value="2"
+              placeholder="e.g. 2"
+            />
+          </div>
+        </div>
+
+        <!-- Live accommodation preview -->
+        <div class="budget-preview-row" id="budgetPreview">
+          <i class="fa-solid fa-home" style="color:var(--sea-mid)"></i>
+          <span>Accommodation: <strong id="budgetAccomTotal">₹0</strong></span>
+        </div>
+
+        <button
+          type="button"
+          class="btn-budget-calc"
+          id="budgetCalcBtn"
+          onclick="generateBudget()"
+        >
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Calculate Full Budget
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div id="budgetLoading" style="display:none; text-align:center; padding:3rem 1rem;">
+        <div class="pack-spinner"></div>
+        <p style="margin-top:1rem; color:var(--stone); font-size:0.9rem;">
+          Calculating your trip budget…
+        </p>
+      </div>
+
+      <!-- Result -->
+      <div id="budgetResult" style="display:none;"></div>
+
+      <!-- Error -->
+      <div id="budgetError" style="display:none; text-align:center; padding:2rem;">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size:2rem; color:var(--danger); margin-bottom:0.75rem; display:block;"></i>
+        <p style="color:var(--danger); font-size:0.9rem;" id="budgetErrorMsg">Something went wrong.</p>
+        <button onclick="generateBudget()" class="btn-budget-calc" style="margin-top:1rem;">
+          Try Again
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+ <!-- map section -->
+  <div
+  id="map"
+  data-lat="<%= individualListings.geometry?.coordinates[1] ?? 0 %>"
+  data-lng="<%= individualListings.geometry?.coordinates[0] ?? 0 %>"
+  data-title="<%= individualListings.title %>"
+  data-location="<%= individualListings.location %>, <%= individualListings.country %>"
+></div>
+
+<!-- ── Weather Widget ── -->
+<div class="weather-card" id="weatherCard">
+  <div class="weather-loading">
+    <div class="pack-spinner" style="margin:0 auto 0.5rem;"></div>
+    Loading weather… 
+  </div>
+</div>
+
+<!-- ── Distance Calculator ── -->
+<div class="distance-card">
+  <h3 class="distance-title">
+    <i class="fa-solid fa-route" style="color:var(--sea-mid);margin-right:0.4rem;font-size:0.9rem"></i>
+    How Far Is It?
+  </h3>
+  <p class="distance-sub">Enter your city to see travel time and distance to this listing.</p>
+  <div class="distance-input-row">
+    <input
+      type="text"
+      class="distance-input"
+      id="distanceInput"
+      placeholder="e.g. Mumbai, Delhi, Bangalore…"
+      onkeydown="if(event.key==='Enter') calculateDistance()"
+    />
+    <button class="btn-distance" id="distanceBtn" onclick="calculateDistance()">
+      <i class="fa-solid fa-location-arrow"></i> Calculate
+    </button>
+  </div>
+  <p class="distance-error" id="distanceError"></p>
+  <div class="distance-results" id="distanceResults"></div>
+</div>
+
+<!-- ── Nearby Listings ── -->
+<div class="nearby-section">
+  <h2 class="section-heading">
+    Nearby Listings
+    <% if (nearbyListings.length > 0) { %>
+      <span style="font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:400;color:var(--stone);margin-left:0.5rem;">
+        <%= nearbyListings.length %> within 500km
+      </span>
+    <% } %>
+  </h2>
+
+  <% if (nearbyListings.length > 0) { %>
+    <!-- Mini map showing nearby listings -->
+    <div class="nearby-map-wrap">
       <div
-        id="map"
-        class="rounded-3 shadow-lg"
-        style="height: 350px"
-        data-lat="<%= individualListings.coordinates[0] %>"
-        data-lng="<%= individualListings.coordinates[1] %>"
+        id="nearbyMap"
+        data-current-lat="<%= individualListings.geometry?.coordinates[1] ?? 0 %>"
+        data-current-lng="<%= individualListings.geometry?.coordinates[0] ?? 0 %>"
+        data-current-title="<%= individualListings.title %>"
       ></div>
     </div>
 
-Leave a Review Section
-<% if(currUser){ %>
-  <hr class="mt-5 animated-hr" />
-  <div class="mt-5">
-    <h2 class="text-center mb-4 review-heading">Leave a Review</h2>
-    <div class="card p-4 border-0 rounded-4 shadow-lg custom-review-bg review-card">
+    <!-- Nearby listing cards -->
+    <div class="nearby-grid">
+      <% nearbyListings.forEach(l => { %>
+        <a href="/listings/<%= l._id %>" class="nearby-card">
+          <img
+            src="<%= l.image?.url %>"
+            alt="<%= l.title %>"
+            class="nearby-card-img"
+            loading="lazy"
+          />
+          <div class="nearby-card-body">
+            <p class="nearby-card-title"><%= l.title %></p>
+            <p class="nearby-card-loc">
+              <i class="fa-solid fa-location-dot" style="font-size:0.7rem;color:var(--sea-mid)"></i>
+              <%= l.location %>
+            </p>
+            <p class="nearby-card-price">₹<%= l.price.toLocaleString("en-IN") %>/night</p>
+          </div>
+        </a>
+      <% }) %>
+    </div>
 
+  <% } else { %>
+    <div class="no-nearby">
+      <i class="fa-solid fa-map-pin" style="font-size:1.5rem;color:var(--sea-mid);display:block;margin-bottom:0.5rem"></i>
+      No other WanderLust listings within 500km of this location.
+    </div>
+  <% } %>
+</div>
+
+
+
+
+  <!-- ── Leave a review ─────────────────────────────────────────────────────── -->
+  <% if (currUser) { %>
+    <hr class="section-divider" />
+    <h2 class="section-heading">Leave a Review</h2>
+
+    <div class="review-form-card">
       <form
-        action="/listings/<%= individualListings._id %>/review"
-        method="post"
+        action="/listings/<%= listing._id %>/reviews"
+        method="POST"
+        id="reviewForm"
+        novalidate
         class="needs-validation"
       >
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      <!-- Star Rating -->
-          <div class="mb-3">
-            <label class="form-label">Rating</label>
-            <fieldset class="starability-slot">
-              <% for (let i = 1; i <= 5; i++) { %>
+        <!-- Star rating -->
+        <div class="form-group">
+          <label class="form-label">Rating</label>
+          <fieldset class="starability-slot" style="border:none;padding:0;margin:0;">
+            <legend class="visually-hidden">Star rating</legend>
+            <% for (let i = 1; i <= 5; i++) { %>
               <input
                 type="radio"
                 id="rate-<%= i %>"
@@ -175,103 +1935,829 @@ Leave a Review Section
                 required
               />
               <label for="rate-<%= i %>" title="<%= i %> stars"><%= i %> stars</label>
-              <% } %>
-            </fieldset>
-          </div>
-          <!-- Comment Section -->
-          <div class="mb-3">
-            <label for="comment" class="form-label">Comment</label>
-            <textarea
-              name="review[comment]"
-              id="comment"
-              class="form-control"
-              rows="5"
-              required
-              placeholder="Write your review here..."
-            ></textarea>
-          </div>
-          <!-- Submit Button -->
-          <button class="btn btn-outline-dark w-30 " type="submit">
-            Submit Review
-          </button>
-        </form>
-      </div>
-    </div>
-    <% } %>
+            <% } %>
+          </fieldset>
+        </div>
 
-    <hr class="mt-5 animated-hr2" />
+        <!-- Comment -->
+        <div class="form-group">
+          <label for="comment" class="form-label">Comment</label>
+          <textarea
+            id="comment"
+            name="review[comment]"
+            class="form-textarea"
+            rows="4"
+            maxlength="1000"
+            placeholder="Share your experience…"
+            required
+          ></textarea>
+          <div class="invalid-feedback">Please write a comment.</div>
+        </div>
 
-    <!-- Display Reviews -->
-    <% if(individualListings.reviews.length > 0){ %>
-    <div class="container mt-4">
-      <h2 class="text-center mb-4 all-reviews-heading">All Reviews</h2>
-      <div class="row">
-        <% individualListings.reviews.forEach(review => { %>
-        <div class="col-md-6 col-12 mb-4 review-card">
-          <div
-            class="card p-3 border-0 rounded-4 shadow-lg"
-            style="background-color: #2c2c2c"
-          >
-            <div class="card-body text-light">
-              <h5 class="fw-bold">@ <%= review.author.username %></h5>
-              <p class="mb-2">
-                <strong>Comment:</strong> <%= review.comment %>
-              </p>
-              <p
-                class="starability-result"
-                data-rating="<%= review.rating %>"
-              ></p>
-              <% if(currUser && currUser._id.equals(review.author._id)){ %>
-              <form
-                action="/listings/<%= individualListings._id %>/review/<%= review._id %>?_method=DELETE"
-                method="POST"
-              >
-                <button type="submit" class="btn btn-danger rounded-pill px-3">
-                  Delete
-                </button>
-              </form>
-              <% } %>
-            </div>
-          </div>
-        </div>
-        <% }) %>
-      </div>
-    </div>
-    <% } else {%>
-     <div class="fs-3 fw-bold text-center">No Review</div>
-    <% }%>
-  </div>
-
-  <!-- Booking Modal Form -->
-  <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <form action="/bookings" method="POST" class="modal-content needs-validation">
-        <div class="modal-header">
-          <h5 class="modal-title" id="bookingModalLabel">Book This Listing</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" name="booking[listingId]" value="<%= individualListings._id %>">
-          <div class="mb-3">
-            <label for="checkIn" class="form-label">Check-in Date</label>
-            <input type="date" class="form-control" name="booking[checkIn]" required>
-            <div class="invalid-feedback">Date is required!</div>
-          </div>
-          <div class="mb-3">
-            <label for="checkOut" class="form-label">Check-out Date</label>
-            <input type="date" class="form-control" name="booking[checkOut]" required>
-            <div class="invalid-feedback">Date is required!</div>
-          </div>
-          <div class="mb-3">
-            <label for="guests" class="form-label">Number of Guests</label>
-            <input type="number" name="booking[guests]" class="form-control" required min="1">
-            <div class="invalid-feedback">Guests is required!</div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-success">Confirm Booking</button>
-        </div>
+        <button type="submit" class="btn-submit">
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Submit Review
+        </button>
       </form>
     </div>
+  <% } %>
+
+  <!-- ── All reviews ────────────────────────────────────────────────────────── -->
+  <hr class="section-divider" />
+  <h2 class="section-heading">
+    Reviews
+    <% if (listing.reviews.length > 0) { %>
+      <span style="font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:400;color:var(--stone);margin-left:0.5rem;">
+        <%= listing.reviews.length %> review<%= listing.reviews.length !== 1 ? "s" : "" %>
+      </span>
+    <% } %>
+  </h2>
+
+  <% if (listing.reviews.length > 0) { %>
+    <div class="reviews-grid">
+      <% listing.reviews.forEach(review => { %>
+        <%# Guard: skip orphaned reviews where author was deleted %>
+        <% if (!review.author) return; %>
+
+        <div class="review-card">
+          <div class="review-header">
+            <div class="review-avatar" aria-hidden="true">
+              <%= review.author.username.charAt(0).toUpperCase() %>
+            </div>
+            <div>
+              <p class="review-author">@<%= review.author.username %></p>
+              <p class="review-stars" aria-label="<%= review.rating %> out of 5 stars">
+                <% for (let i = 0; i < review.rating; i++) { %>★<% } %>
+                <% for (let i = review.rating; i < 5; i++) { %>☆<% } %>
+              </p>
+            </div>
+          </div>
+
+          <p class="review-comment"><%= review.comment %></p>
+
+          <%# Safe for guests — optional chaining prevents null crash %>
+          <% if (currUser?._id?.equals(review.author._id)) { %>
+            <form
+              action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
+              method="POST"
+              onsubmit="return confirm('Delete this review?')"
+            >
+              <button type="submit" class="btn-del-review">
+                <i class="fa-solid fa-trash" aria-hidden="true"></i> Delete
+              </button>
+            </form>
+          <% } %>
+        </div>
+
+      <% }) %>
+    </div>
+
+  <% } else { %>
+    <div class="no-reviews" role="status">
+      <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
+      No reviews yet — be the first to share your experience!
+    </div>
+  <% } %>
+
+</div>
+
+<!-- ── Booking modal ───────────────────────────────────────────────────────── -->
+<div
+  class="wl-modal-overlay"
+  id="bookingModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="bookingTitle"
+  onclick="if(event.target===this)this.classList.remove('active')"
+>
+  <div class="wl-modal">
+    <form action="/bookings" method="POST" id="bookingForm" novalidate>
+
+      <div class="wl-modal-header">
+        <h2 class="wl-modal-title" id="bookingTitle">
+          <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Book This Stay
+        </h2>
+        <button
+          type="button"
+          class="wl-modal-close"
+          aria-label="Close booking modal"
+          onclick="document.getElementById('bookingModal').classList.remove('active')"
+        >&#x2715;</button>
+      </div>
+
+      <div class="wl-modal-body">
+        <input type="hidden" name="booking[listingId]" value="<%= listing._id %>">
+
+        <div class="form-group">
+          <label for="checkIn" class="form-label">Check-in Date</label>
+          <input
+            type="date"
+            id="checkIn"
+            name="booking[checkIn]"
+            class="form-input"
+            required
+          />
+          <span class="form-error">Check-in date is required.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="checkOut" class="form-label">Check-out Date</label>
+          <input
+            type="date"
+            id="checkOut"
+            name="booking[checkOut]"
+            class="form-input"
+            required
+          />
+          <span class="form-error">Check-out date is required.</span>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0">
+          <label for="guests" class="form-label">Number of Guests</label>
+          <input
+            type="number"
+            id="guests"
+            name="booking[guests]"
+            class="form-input"
+            min="1"
+            max="20"
+            placeholder="e.g. 2"
+            required
+          />
+          <span class="form-error">Please enter the number of guests.</span>
+        </div>
+      </div>
+
+      <div class="wl-modal-footer">
+        <button
+          type="button"
+          class="btn-edit"
+          onclick="document.getElementById('bookingModal').classList.remove('active')"
+        >
+          Cancel
+        </button>
+        <button type="submit" class="btn-confirm">
+          <i class="fa-solid fa-check" aria-hidden="true"></i> Confirm Booking
+        </button>
+      </div>
+
+    </form>
   </div>
-</body>
+</div>
+
+<script>
+(() => {
+  // ── Modal: close on Escape ─────────────────────────────────────────────────
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.getElementById("bookingModal")?.classList.remove("active");
+    }
+  });
+
+  // ── Date inputs: enforce today as minimum, keep checkout after checkin ─────
+  const today    = new Date().toISOString().split("T")[0];
+  const checkIn  = document.getElementById("checkIn");
+  const checkOut = document.getElementById("checkOut");
+
+  if (checkIn)  checkIn.min  = today;
+  if (checkOut) checkOut.min = today;
+
+  checkIn?.addEventListener("change", () => {
+    if (checkOut) {
+      checkOut.min = checkIn.value;
+      // Clear checkout if it is now before the new checkin
+      if (checkOut.value && checkOut.value < checkIn.value) {
+        checkOut.value = "";
+      }
+    }
+  });
+
+  // ── Shared inline validator ────────────────────────────────────────────────
+  const validate = (input) => {
+    const valid = input.value.trim() !== "";
+    input.classList.toggle("invalid", !valid);
+    return valid;
+  };
+
+  const attachValidation = (form) => {
+    if (!form) return;
+    const inputs = form.querySelectorAll("[required]");
+
+    inputs.forEach((input) => {
+      if (input.type === "radio") return;
+      input.addEventListener("blur",  () => validate(input));
+      input.addEventListener("input", () => {
+        if (input.classList.contains("invalid")) validate(input);
+      });
+    });
+
+    form.addEventListener("submit", (e) => {
+      let allValid = true;
+      inputs.forEach((input) => {
+        if (input.type !== "radio" && !validate(input)) allValid = false;
+      });
+      if (!allValid) e.preventDefault();
+    });
+  };
+
+  attachValidation(document.getElementById("bookingForm"));
+  attachValidation(document.getElementById("reviewForm"));
+})(); 
+
+
+
+// ── Packing list generator
+const packingBtn = document.getElementById("packingBtn");
+
+function closePackingModal() {
+  document.getElementById("packingModal").classList.remove("active");
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closePackingModal();
+});
+
+async function generatePackingList() {
+  const modal = document.getElementById("packingModal");
+  const loading = document.getElementById("packingLoading");
+  const result  = document.getElementById("packingResult");
+  const error   = document.getElementById("packingError");
+
+  // Show modal in loading state
+  modal.classList.add("active");
+  loading.style.display = "block";
+  result.style.display  = "none";
+  error.style.display   = "none";
+
+  const btn = document.getElementById("packingBtn");
+
+  try {
+    const res = await fetch("/packing/generate", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title:       btn.dataset.title,
+        location:    btn.dataset.location,
+        country:     btn.dataset.country,
+        category:    btn.dataset.category,
+        description: btn.dataset.description,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (!data.success) throw new Error(data.error || "Unknown error");
+
+    renderPackingList(data.packingList);
+    loading.style.display = "none";
+    result.style.display  = "block";
+
+  } catch (err) {
+    loading.style.display = "none";
+    error.style.display   = "block";
+    document.getElementById("packingErrorMsg").textContent =
+      err.message || "Could not generate packing list. Please try again.";
+  }
+}
+
+function renderPackingList(data) {
+  const result = document.getElementById("packingResult");
+
+  const categoriesHtml = data.categories.map(cat => `
+    <div class="pack-category">
+      <div class="pack-category-header">
+        <span>${cat.icon}</span> ${cat.name}
+      </div>
+      <div class="pack-items">
+        ${cat.items.map(item => `
+          <div class="pack-item" onclick="this.classList.toggle('checked')">
+            <span class="check-dot"></span>
+            ${item}
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `).join("");
+
+  result.innerHTML = `
+    <p class="pack-destination">
+      <i class="fa-solid fa-location-dot" style="color:var(--sea-mid);margin-right:0.3rem;font-size:0.9rem"></i>
+      ${data.destination}
+    </p>
+    <p class="pack-season">${data.season_tip}</p>
+    ${categoriesHtml}
+    <div class="pack-pro-tip">
+      <i class="fa-solid fa-lightbulb"></i>
+      <span><strong>Pro tip:</strong> ${data.pro_tip}</span>
+    </div>
+  `;
+}
+
+
+// ── Local Guide generator
+function closeGuideModal() {
+  document.getElementById("guideModal").classList.remove("active");
+}
+
+async function generateLocalGuide() {
+  const modal   = document.getElementById("guideModal");
+  const loading = document.getElementById("guideLoading");
+  const result  = document.getElementById("guideResult");
+  const error   = document.getElementById("guideError");
+
+  // Show modal in loading state
+  modal.classList.add("active");
+  loading.style.display = "block";
+  result.style.display  = "none";
+  error.style.display   = "none";
+
+  const btn = document.getElementById("guideBtn");
+
+  try {
+    const res = await fetch("/packing/local-guide", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title:       btn.dataset.title,
+        location:    btn.dataset.location,
+        country:     btn.dataset.country,
+        category:    btn.dataset.category,
+        description: btn.dataset.description,
+      }),
+    });
+
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || "Unknown error");
+
+    renderLocalGuide(data.localGuide);
+    loading.style.display = "none";
+    result.style.display  = "block";
+
+  } catch (err) {
+    loading.style.display = "none";
+    error.style.display   = "block";
+    document.getElementById("guideErrorMsg").textContent =
+      err.message || "Could not generate local guide. Please try again.";
+  }
+}
+
+function renderLocalGuide(data) {
+  const result = document.getElementById("guideResult");
+
+  const sectionsHtml = data.sections.map(section => `
+    <div class="guide-section">
+      <div class="guide-section-header">
+        <span>${section.icon}</span> ${section.name}
+      </div>
+      <div class="guide-items">
+        ${section.items.map(item => `
+          <div class="guide-item">
+            <p class="guide-item-name">${item.name}</p>
+            <p class="guide-item-detail">${item.detail}</p>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `).join("");
+
+  result.innerHTML = `
+    <p class="guide-area">
+      <i class="fa-solid fa-location-dot" style="color:var(--sea-mid);margin-right:0.4rem;font-size:0.9rem"></i>
+      ${data.area}
+    </p>
+    <p class="guide-tagline">${data.tagline}</p>
+
+    ${sectionsHtml}
+
+    <div class="guide-footer">
+      <div class="guide-footer-card guide-avoid">
+        <strong>⚠ Watch out</strong>
+        ${data.avoid}
+      </div>
+      <div class="guide-footer-card guide-best-time">
+        <strong>🕐 Best time</strong>
+        ${data.best_time}
+      </div>
+    </div>
+  `;
+}
+
+// Update Escape key handler to also close guide modal
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeGuideModal();
+    closePackingModal();
+    document.getElementById("bookingModal")?.classList.remove("active");
+  }
+});
+
+
+
+// ── Budget Estimator
+const budgetBtn = document.getElementById("budgetBtn");
+
+function openBudgetModal() {
+  document.getElementById("budgetModal").classList.add("active");
+  document.getElementById("budgetForm").style.display   = "block";
+  document.getElementById("budgetResult").style.display = "none";
+  document.getElementById("budgetLoading").style.display = "none";
+  document.getElementById("budgetError").style.display  = "none";
+  updateAccomPreview();
+}
+
+function closeBudgetModal() {
+  document.getElementById("budgetModal").classList.remove("active");
+}
+
+// Live preview of accommodation cost
+function updateAccomPreview() {
+  const price  = parseFloat(budgetBtn?.dataset.price || 0);
+  const nights = parseInt(document.getElementById("budgetNights")?.value || 1);
+  const total  = price * nights;
+  const el     = document.getElementById("budgetAccomTotal");
+  if (el) el.textContent = `₹${total.toLocaleString("en-IN")}`;
+}
+
+document.getElementById("budgetNights")?.addEventListener("input", updateAccomPreview);
+
+async function generateBudget() {
+  const form    = document.getElementById("budgetForm");
+  const loading = document.getElementById("budgetLoading");
+  const result  = document.getElementById("budgetResult");
+  const error   = document.getElementById("budgetError");
+  const btn     = document.getElementById("budgetBtn");
+
+  const nights = document.getElementById("budgetNights")?.value;
+  const guests = document.getElementById("budgetGuests")?.value;
+
+  if (!nights || nights < 1) { alert("Please enter a valid number of nights."); return; }
+  if (!guests || guests < 1) { alert("Please enter a valid number of guests."); return; }
+
+  form.style.display    = "none";
+  loading.style.display = "block";
+  result.style.display  = "none";
+  error.style.display   = "none";
+
+  try {
+    const res = await fetch("/packing/budget", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title:    btn.dataset.title,
+        location: btn.dataset.location,
+        country:  btn.dataset.country,
+        category: btn.dataset.category,
+        price:    btn.dataset.price,
+        nights,
+        guests,
+      }),
+    });
+
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || "Unknown error");
+
+    renderBudget(data.budget);
+    loading.style.display = "none";
+    result.style.display  = "block";
+
+  } catch (err) {
+    loading.style.display = "none";
+    error.style.display   = "block";
+    document.getElementById("budgetErrorMsg").textContent =
+      err.message || "Could not generate budget. Please try again.";
+  }
+}
+
+function renderBudget(data) {
+  const result = document.getElementById("budgetResult");
+
+  const levelClass = {
+    "budget":    "level-budget",
+    "mid-range": "level-mid-range",
+    "luxury":    "level-luxury",
+  }[data.budget_level] || "level-mid-range";
+
+  const levelLabel = {
+    "budget":    "💚 Budget Trip",
+    "mid-range": "💛 Mid-Range Trip",
+    "luxury":    "💙 Luxury Trip",
+  }[data.budget_level] || "Mid-Range";
+
+  const itemsHtml = data.items.map(item => `
+    <div class="budget-item ${item.fixed ? "fixed" : ""}">
+      <span class="budget-item-icon">${item.icon}</span>
+      <div class="budget-item-info">
+        <p class="budget-item-cat">${item.category}</p>
+        <p class="budget-item-note">${item.note}</p>
+      </div>
+      <span class="budget-item-amount">₹${item.amount.toLocaleString("en-IN")}</span>
+    </div>
+  `).join("");
+
+  const tipsHtml = data.tips.map(tip => `
+    <div class="budget-tip">
+      <i class="fa-solid fa-lightbulb"></i>
+      <span>${tip}</span>
+    </div>
+  `).join("");
+
+  result.innerHTML = `
+    <div class="budget-header">
+      <div>
+        <p class="budget-dest">
+          <i class="fa-solid fa-location-dot" style="color:var(--sea-mid);margin-right:0.3rem;font-size:0.85rem"></i>
+          ${data.destination}
+        </p>
+        <p class="budget-meta">${data.nights} nights · ${data.guests} guest${data.guests !== 1 ? "s" : ""}</p>
+      </div>
+      <span class="budget-level-badge ${levelClass}">${levelLabel}</span>
+    </div>
+
+    <div class="budget-items">${itemsHtml}</div>
+
+    <div class="budget-total">
+      <div class="budget-total-label">
+        Total Estimate
+        <span>₹${Math.round(data.total / data.guests).toLocaleString("en-IN")} per person</span>
+      </div>
+      <span class="budget-total-amount">₹${data.total.toLocaleString("en-IN")}</span>
+    </div>
+
+    <div class="budget-tips">${tipsHtml}</div>
+
+    <button class="btn-recalc" onclick="
+      document.getElementById('budgetResult').style.display='none';
+      document.getElementById('budgetForm').style.display='block';
+    ">
+      <i class="fa-solid fa-rotate-left" style="margin-right:0.4rem"></i>
+      Recalculate with different dates
+    </button>
+  `;
+}
+
+
+
+// ── Weather Widget
+(async () => {
+  const card = document.getElementById("weatherCard");
+  const lat  = "<%= individualListings.geometry?.coordinates[1] ?? 0 %>";
+  const lng  = "<%= individualListings.geometry?.coordinates[0] ?? 0 %>";
+  const key  = "<%= openWeatherKey %>";
+  const city = "<%= individualListings.location %>, <%= individualListings.country %>";
+
+  if (!lat || lat === "0" || !key) {
+    card.innerHTML = `<p class="weather-error">Weather data unavailable for this location.</p>`;
+    return;
+  }
+
+  try {
+    // Current weather
+    const [currentRes, forecastRes] = await Promise.all([
+     fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&appid=${key}&units=metric`),
+      fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lng}&appid=${key}&units=metric&cnt=40`),
+    ]);
+
+    const current  = await currentRes.json();
+    const forecast = await forecastRes.json();
+
+    if (current.cod !== 200) throw new Error("Weather unavailable");
+
+    // Weather icon map
+    const iconMap = {
+      "01": "☀️", "02": "⛅", "03": "☁️", "04": "☁️",
+      "09": "🌧️", "10": "🌦️", "11": "⛈️", "13": "❄️", "50": "🌫️",
+    };
+
+  
+    const getIcon = (code) => iconMap[code.slice(0, 2)] || "🌡️";
+
+    // Get one forecast per day (noon reading)
+    const dailyMap = {};
+    forecast.list.forEach(item => {
+      const date = new Date(item.dt * 1000);
+      const day  = date.toLocaleDateString("en-GB", { weekday: "short" });
+      const hour = date.getHours();
+      if (hour >= 11 && hour <= 14 && !dailyMap[day]) {
+        dailyMap[day] = item;
+      }
+    });
+
+    const days      = Object.entries(dailyMap).slice(0, 5);
+    const forecastHtml = days.map(([day, item]) => `
+      <div class="forecast-day">
+        <span class="forecast-day-name">${day}</span>
+        <span class="forecast-day-icon">${getIcon(item.weather[0].icon)}</span>
+        <span class="forecast-day-temp">${Math.round(item.main.temp)}°</span>
+      </div>
+    `).join("");
+
+    card.innerHTML = `
+      <div class="weather-left">
+        <span class="weather-location">${city}</span>
+        <span class="weather-temp">${Math.round(current.main.temp)}°C</span>
+        <span class="weather-desc">${current.weather[0].description}</span>
+      </div>
+      <div style="text-align:center">
+        <div class="weather-icon">${getIcon(current.weather[0].icon)}</div>
+      </div>
+      <div class="weather-right">
+        <span class="weather-stat"><i class="fa-solid fa-droplet"></i> ${current.main.humidity}% humidity</span>
+        <span class="weather-stat"><i class="fa-solid fa-wind"></i> ${Math.round(current.wind.speed * 3.6)} km/h wind</span>
+        <span class="weather-stat"><i class="fa-solid fa-temperature-half"></i> Feels ${Math.round(current.main.feels_like)}°C</span>
+      </div>
+      <div class="weather-forecast">${forecastHtml}</div>
+    `;
+
+  } catch (err) {
+    card.innerHTML = `<p class="weather-error">Could not load weather data.</p>`;
+  }
+})();
+
+// ── Distance Calculator
+async function calculateDistance() {
+  const input   = document.getElementById("distanceInput");
+  const btn     = document.getElementById("distanceBtn");
+  const results = document.getElementById("distanceResults");
+  const error   = document.getElementById("distanceError");
+
+  const fromCity = input.value.trim();
+  if (!fromCity) { input.focus(); return; }
+
+  const toLoc = "<%= individualListings.location %>, <%= individualListings.country %>";
+
+  btn.disabled     = true;
+  btn.textContent  = "Calculating…";
+  error.classList.remove("visible");
+  results.classList.remove("visible");
+
+  try {
+    // Geocode origin city using Photon
+    const res  = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(fromCity)}&limit=1`);
+    const data = await res.json();
+
+    if (!data.features?.length) throw new Error(`Could not find "${fromCity}". Try a more specific city name.`);
+
+    const [fromLng, fromLat] = data.features[0].geometry.coordinates;
+    const toLat = "<%= individualListings.geometry?.coordinates[1] ?? 0 %>";
+    const toLng = "<%= individualListings.geometry?.coordinates[0] ?? 0 %>";
+
+    // Haversine formula — straight-line distance in km
+    const R    = 6371;
+    const dLat = (toLat - fromLat) * Math.PI / 180;
+    const dLng = (toLng - fromLng) * Math.PI / 180;
+    const a    = Math.sin(dLat/2) ** 2 +
+                 Math.cos(fromLat * Math.PI/180) *
+                 Math.cos(toLat   * Math.PI/180) *
+                 Math.sin(dLng/2) ** 2;
+    const dist = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const km   = Math.round(dist);
+
+    // Estimate travel times
+    const road   = Math.round(km / 60 * 60);   // avg 60 km/h
+    const flight = Math.round(km / 800 * 60);  // avg 800 km/h
+    const train  = Math.round(km / 80 * 60);   // avg 80 km/h
+
+    const fmt = (mins) => {
+      if (mins < 60) return `${mins} min`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m > 0 ? `${h}h ${m}min` : `${h}h`;
+    };
+
+    results.innerHTML = `
+      <div class="distance-row">
+        <div class="distance-row-icon">✈️</div>
+        <div class="distance-row-info">
+          <p class="distance-row-mode">By Flight</p>
+          <p class="distance-row-detail">Economy, direct route</p>
+        </div>
+        <span class="distance-row-value">${flight < 60 ? "< 1h" : fmt(flight)}</span>
+      </div>
+      <div class="distance-row">
+        <div class="distance-row-icon">🚗</div>
+        <div class="distance-row-info">
+          <p class="distance-row-mode">By Road</p>
+          <p class="distance-row-detail">Highway average 60 km/h</p>
+        </div>
+        <span class="distance-row-value">${fmt(road)}</span>
+      </div>
+      <div class="distance-row">
+        <div class="distance-row-icon">🚆</div>
+        <div class="distance-row-info">
+          <p class="distance-row-mode">By Train</p>
+          <p class="distance-row-detail">Express train average 80 km/h</p>
+        </div>
+        <span class="distance-row-value">${fmt(train)}</span>
+      </div>
+      <div class="distance-row" style="background:var(--sea-light);border:1px solid rgba(94,176,184,0.2)">
+        <div class="distance-row-icon" style="background:var(--white)">📍</div>
+        <div class="distance-row-info">
+          <p class="distance-row-mode">Straight-line Distance</p>
+          <p class="distance-row-detail">From ${fromCity} to ${toLoc}</p>
+        </div>
+        <span class="distance-row-value">${km.toLocaleString()} km</span>
+      </div>
+    `;
+
+    results.classList.add("visible");
+
+  } catch (err) {
+    error.textContent = err.message || "Could not calculate distance. Please try again.";
+    error.classList.add("visible");
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = "Calculate";
+    btn.innerHTML   = '<i class="fa-solid fa-location-arrow"></i> Calculate';
+  }
+}
+
+// ── Nearby Map
+(() => {
+  const nearbyMapEl = document.getElementById("nearbyMap");
+  if (!nearbyMapEl) return;
+
+  const currentLat   = parseFloat(nearbyMapEl.dataset.currentLat);
+  const currentLng   = parseFloat(nearbyMapEl.dataset.currentLng);
+  const currentTitle = nearbyMapEl.dataset.currentTitle;
+
+  if (!currentLat || !currentLng) return;
+
+  const nearbyMap = L.map("nearbyMap", {
+    center:           [currentLat, currentLng],
+    zoom:             10,
+    scrollWheelZoom:  false,
+  });
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19,
+  }).addTo(nearbyMap);
+
+  // Current listing marker — teal colour
+  const currentIcon = L.divIcon({
+    html: `<div style="
+      width:14px;height:14px;
+      background:#1a6b72;
+      border:3px solid #fff;
+      border-radius:50%;
+      box-shadow:0 2px 8px rgba(0,0,0,0.3)
+    "></div>`,
+    iconSize:   [14, 14],
+    iconAnchor: [7, 7],
+    className:  "",
+  });
+
+  L.marker([currentLat, currentLng], { icon: currentIcon })
+    .addTo(nearbyMap)
+    .bindPopup(`<strong>${currentTitle}</strong><br><span style="color:#1a6b72;font-size:12px">Current listing</span>`)
+    .openPopup();
+
+  // Nearby listing markers — sand colour
+  const nearbyListings = <%- JSON.stringify(nearbyListings) %>;
+
+  nearbyListings.forEach(listing => {
+    if (!listing.geometry?.coordinates) return;
+
+    const [lngN, latN] = listing.geometry.coordinates;
+
+    const nearbyIcon = L.divIcon({
+      html: `<div style="
+        width:11px;height:11px;
+        background:#f5a623;
+        border:2.5px solid #fff;
+        border-radius:50%;
+        box-shadow:0 2px 6px rgba(0,0,0,0.25)
+      "></div>`,
+      iconSize:   [11, 11],
+      iconAnchor: [5.5, 5.5],
+      className:  "",
+    });
+
+    L.marker([latN, lngN], { icon: nearbyIcon })
+      .addTo(nearbyMap)
+      .bindPopup(`
+        <div style="min-width:140px;font-family:sans-serif">
+          <strong style="font-size:13px">${listing.title}</strong><br>
+          <span style="color:#666;font-size:11px">${listing.location}</span><br>
+          <span style="color:#1a6b72;font-weight:600;font-size:12px">
+            ₹${listing.price.toLocaleString("en-IN")}/night
+          </span><br>
+          <a href="/listings/${listing._id}"
+             style="color:#1a6b72;font-size:11px;text-decoration:none;font-weight:500">
+            View listing →
+          </a>
+        </div>
+      `);
+  });
+
+  // Fit map to show all markers
+  if (nearbyListings.length > 0) {
+    const allCoords = [
+      [currentLat, currentLng],
+      ...nearbyListings
+        .filter(l => l.geometry?.coordinates)
+        .map(l => [l.geometry.coordinates[1], l.geometry.coordinates[0]])
+    ];
+    nearbyMap.fitBounds(allCoords, { padding: [30, 30] });
+  }
+})();
+</script>

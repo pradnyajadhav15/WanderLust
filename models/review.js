@@ -1,24 +1,40 @@
-const { ref } = require("joi");
-const mongoose = require("mongoose")
-const {Schema} = require("mongoose")
+// models/review.js
+const mongoose = require("mongoose");
+const { Schema } = mongoose;
 
-const reviewSchema = new Schema({
-    comment : String,
-    rating:{
-        type:Number,
-        min:1,
-        max:5,
+// ─── Schema ───────────────────────────────────────────────────────────────────
+
+const reviewSchema = new Schema(
+  {
+    comment: {
+      type: String,
+      required: [true, "Review comment is required."],
+      trim: true,
+      maxlength: [1000, "Review cannot exceed 1000 characters."],
     },
-    createdAt : {
-        type : Date,
-        default:Date.now()
+
+    rating: {
+      type: Number,
+      required: [true, "Rating is required."],
+      min: [1, "Rating must be at least 1."],
+      max: [5, "Rating cannot exceed 5."],
+      validate: {
+        validator: Number.isInteger,
+        message: "Rating must be a whole number.",
+      },
     },
-    author:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"User"
-    }
-})
 
-const Review = mongoose.model("Review",reviewSchema)
+    author: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: [true, "A review must have an author."],
+    },
+  },
+  {
+    timestamps: true, // replaces manual createdAt — adds both createdAt and updatedAt
+  }
+);
 
-module.exports = Review;
+// ─── Export ───────────────────────────────────────────────────────────────────
+
+module.exports = mongoose.model("Review", reviewSchema);

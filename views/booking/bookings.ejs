@@ -1,71 +1,448 @@
+<%# views/booking/bookings.ejs %>
 <% layout("/layouts/boilerplate.ejs") %>
-<body>
-  <div class="all-listing-page min-vh-100 px-3 px-md-5">
-    <h2 class="mt-4 mb-4 all-listings-heading text-center">
-      Your Booked Listings
-    </h2>
 
+<style>
+  :root {
+    --ink:       #0f1923;
+    --mist:      #f9f7f3;
+    --sand:      #f5f0e8;
+    --sea:       #1a6b72;
+    --sea-light: #e6f4f5;
+    --sea-mid:   #5eb0b8;
+    --stone:     #7a7268;
+    --white:     #ffffff;
+    --danger:    #e74c3c;
+    --success:   #27ae60;
+    --warning:   #f39c12;
+  }
+
+  /* ── Page shell ── */
+  .bookings-page {
+    min-height: 100vh;
+    background: var(--mist);
+    padding: 3rem 5% 5rem;
+  }
+
+  /* ── Header ── */
+  .bookings-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .bookings-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .bookings-count {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--stone);
+    background: var(--sand);
+    padding: 0.25rem 0.75rem;
+    border-radius: 60px;
+    align-self: center;
+  }
+
+  /* ── Grid ── */
+  .bookings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  /* ── Card ── */
+  .booking-card {
+    background: var(--white);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: fadeUp 0.45s ease both;
+  }
+
+  .booking-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.09);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Image ── */
+  .card-img-wrap {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .card-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .booking-card:hover .card-img-wrap img {
+    transform: scale(1.04);
+  }
+
+  /* ── Status badge ── */
+  .status-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.75rem;
+    border-radius: 60px;
+  }
+
+  .status-confirmed { background: rgba(39,174,96,0.15);  color: #1e8449; }
+  .status-cancelled { background: rgba(231,76,60,0.15);  color: #c0392b; }
+  .status-pending   { background: rgba(243,156,18,0.15); color: #d68910; }
+
+  /* ── Card body ── */
+  .card-body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.75rem;
+  }
+
+  .card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-price {
+    font-size: 0.875rem;
+    color: var(--stone);
+    margin: 0;
+  }
+
+  .card-price strong {
+    color: var(--sea);
+    font-weight: 600;
+  }
+
+  .card-location {
+    font-size: 0.82rem;
+    color: var(--stone);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0;
+  }
+
+  /* ── Date row ── */
+  .date-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    background: var(--mist);
+    border-radius: 12px;
+    padding: 0.875rem 1rem;
+  }
+
+  .date-item {}
+
+  .date-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--stone);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .date-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* ── Guests pill ── */
+  .guests-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    color: var(--stone);
+    background: var(--sand);
+    padding: 0.3rem 0.75rem;
+    border-radius: 60px;
+    width: fit-content;
+  }
+
+  /* ── Nights pill ── */
+  .nights-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    color: var(--sea);
+    background: var(--sea-light);
+    padding: 0.3rem 0.75rem;
+    border-radius: 60px;
+    width: fit-content;
+  }
+
+  .pills-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: auto;
+  }
+
+  /* ── Actions ── */
+  .card-actions {
+    margin-top: 0.25rem;
+  }
+
+  .btn-cancel {
+    width: 100%;
+    padding: 0.75rem;
+    background: transparent;
+    color: var(--danger);
+    border: 1.5px solid var(--danger);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .btn-cancel:hover {
+    background: var(--danger);
+    color: var(--white);
+  }
+
+  .btn-unavailable {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--mist);
+    color: var(--stone);
+    border: 1.5px solid rgba(0,0,0,0.08);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 400;
+    cursor: not-allowed;
+  }
+
+  /* ── Empty state ── */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 1rem;
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .empty-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--sea-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .empty-icon i { font-size: 1.8rem; color: var(--sea); }
+
+  .empty-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .empty-sub {
+    font-size: 0.95rem;
+    color: var(--stone);
+    max-width: 320px;
+    line-height: 1.6;
+  }
+
+  .btn-explore {
+    background: var(--sea);
+    color: var(--white);
+    border: none;
+    padding: 0.8rem 2rem;
+    border-radius: 60px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background 0.25s, transform 0.2s;
+  }
+
+  .btn-explore:hover {
+    background: #155d63;
+    transform: translateY(-2px);
+    color: var(--white);
+  }
+</style>
+
+<div class="bookings-page">
+
+  <!-- Header -->
+  <div class="bookings-header">
+    <h1 class="bookings-title">Your Bookings</h1>
     <% if (bookings.length > 0) { %>
-      <div class="row row-cols-xl-4 row-cols-lg-3 row-cols-md-2 row-cols-1 g-4">
-        <% for (let booking of bookings) { 
-          const now = new Date();
-          const checkInDate = new Date(booking.checkIn);
-          const oneDayBeforeCheckIn = new Date(checkInDate);
-          oneDayBeforeCheckIn.setDate(checkInDate.getDate() - 1);
-        %>
-        <div class="col">
-          <div class="card listing-card h-100 booking-card shadow-sm">
-            <div class="card-img-wrapper">
-              <img
-                src="<%= booking.listing.image.url %>"
-                alt="Listing image"
-                class="card-img-top img-fluid"
-              />
-            </div>
-            <div class="card-body listing-card-body d-flex flex-column justify-content-between">
-              <div>
-                <p class="card-text listing-card-text mb-2">
-                  <b><%= booking.listing.title %></b><br />
-                  ₹<%= booking.listing.price.toLocaleString("en-IN") %> / night
-                </p>
-                <p class="listing-info mb-1">
-                  📍 <%= booking.listing.location %>, <%= booking.listing.country %>
-                </p>
-                <p class="mb-1 text-primary">
-                  📅 <strong>Check-in:</strong>
-                  <%= booking.checkIn ? new Date(booking.checkIn).toLocaleDateString("en-GB") : "Not available" %>
-                </p>
-                <p class="mb-3 text-danger">
-                  📅 <strong>Check-out:</strong>
-                  <%= booking.checkOut ? new Date(booking.checkOut).toLocaleDateString("en-GB") : "Not available" %>
-                </p>
-              </div>
+      <span class="bookings-count"><%= bookings.length %> booking<%= bookings.length !== 1 ? "s" : "" %></span>
+    <% } %>
+  </div>
 
-              <% if (now < oneDayBeforeCheckIn) { %>
+  <% if (bookings.length > 0) { %>
+    <div class="bookings-grid">
+      <% for (let booking of bookings) { %>
+        <%
+          const now            = new Date();
+          const checkInDate    = new Date(booking.checkIn);
+          const cancelDeadline = new Date(checkInDate);
+          cancelDeadline.setDate(checkInDate.getDate() - 1);
+          cancelDeadline.setHours(23, 59, 59, 999);
+
+          const canCancel = now < cancelDeadline;
+          const nights    = booking.nights ?? Math.round(
+            (new Date(booking.checkOut) - checkInDate) / 86400000
+          );
+
+          const fmt = (date) => date
+            ? new Date(date).toLocaleDateString("en-GB", {
+                day: "2-digit", month: "short", year: "numeric"
+              })
+            : "N/A";
+
+          const status     = booking.status ?? "confirmed";
+          const statusClass = status === "confirmed" ? "status-confirmed"
+                            : status === "cancelled"  ? "status-cancelled"
+                            : "status-pending";
+        %>
+
+        <div class="booking-card">
+
+          <!-- Image -->
+          <div class="card-img-wrap">
+            <img
+              src="<%= booking.listing.image.url %>"
+              alt="<%= booking.listing.title %>"
+              loading="lazy"
+            />
+            <span class="status-badge <%= statusClass %>"><%= status %></span>
+          </div>
+
+          <!-- Body -->
+          <div class="card-body">
+
+            <p class="card-title"><%= booking.listing.title %></p>
+
+            <p class="card-price">
+              &#8377;<%= booking.listing.price.toLocaleString("en-IN") %> / night
+              &nbsp;&middot;&nbsp;
+              <strong>&#8377;<%= (booking.listing.price * nights).toLocaleString("en-IN") %> total</strong>
+            </p>
+
+            <p class="card-location">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+              </svg>
+              <%= booking.listing.location %>, <%= booking.listing.country %>
+            </p>
+
+            <!-- Dates -->
+            <div class="date-row">
+              <div class="date-item">
+                <span class="date-label">Check-in</span>
+                <span class="date-value"><%= fmt(booking.checkIn) %></span>
+              </div>
+              <div class="date-item">
+                <span class="date-label">Check-out</span>
+                <span class="date-value"><%= fmt(booking.checkOut) %></span>
+              </div>
+            </div>
+
+            <!-- Pills -->
+            <div class="pills-row">
+              <span class="nights-pill">
+                <i class="fa-regular fa-moon" style="font-size:0.75rem"></i>
+                <%= nights %> night<%= nights !== 1 ? "s" : "" %>
+              </span>
+              <span class="guests-pill">
+                <i class="fa-regular fa-user" style="font-size:0.75rem"></i>
+                <%= booking.guests %> guest<%= booking.guests !== 1 ? "s" : "" %>
+              </span>
+            </div>
+
+            <!-- Cancel action -->
+            <div class="card-actions">
+              <% if (canCancel) { %>
                 <form
                   method="POST"
                   action="/bookings/<%= booking._id %>?_method=DELETE"
-                  onsubmit="return confirm('Are you sure you want to cancel this booking?');"
+                  onsubmit="return confirm('Cancel this booking? This cannot be undone.');"
                 >
-                  <button class="btn btn-danger btn-sm w-100">Cancel Booking</button>
+                  <button type="submit" class="btn-cancel">
+                    <i class="fa-regular fa-circle-xmark me-1"></i> Cancel Booking
+                  </button>
                 </form>
               <% } else { %>
                 <button
-                  class="btn btn-secondary btn-sm w-100"
-                  style="opacity: 0.6; cursor: not-allowed;"
+                  type="button"
+                  class="btn-unavailable"
                   disabled
                   title="Cancellations must be made at least 1 day before check-in"
                 >
-                  Cancel Booking
+                  Cancellation window closed
                 </button>
               <% } %>
             </div>
+
           </div>
         </div>
-        <% } %>
+
+      <% } %>
+    </div>
+
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-icon">
+        <i class="fa-regular fa-calendar-xmark"></i>
       </div>
-    <% } else { %>
-      <p class="no-listing-found-para text-center fs-5 mt-4">No bookings yet</p>
-    <% } %>
-  </div>
-</body>
+      <h2 class="empty-title">No bookings yet</h2>
+      <p class="empty-sub">When you book a stay, it will appear here. Start exploring to find your next trip.</p>
+      <a href="/listings" class="btn-explore">
+        <i class="fa-solid fa-compass"></i> Explore Listings
+      </a>
+    </div>
+  <% } %>
+
+</div>

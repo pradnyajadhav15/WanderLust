@@ -1,95 +1,552 @@
+<%# views/listings/new.ejs %>
 <% layout("/layouts/boilerplate.ejs") %>
-<body class="create-new-listing-body container-fluid p-0">
-  <div class="row justify-content-center">
-    <div class="col-md-10 col-lg-8 gsap-form">
-      <h1 class="mb-3 new-listings-heading">Create New Listing</h1>
-      <form
-        action="/listings"
-        method="post"
-        novalidate
-        class="needs-validation"
-        enctype="multipart/form-data"
-      >
-        <!-- Title -->
-        <div class="mb-3 title">
-          <label for="title" class="form-label">Title</label>
-          <input
-            type="text"
-            placeholder="Enter Title"
-            name="listing[title]"
-            class="form-control"
-            required
-          />
-          <div class="invalid-feedback">Title is required!</div>
-        </div>
 
-        <!-- Description -->
-        <div class="mb-3 description">
-          <label for="description" class="form-label">Description</label>
-          <textarea
-            placeholder="Enter a detailed description of your listing"
-            name="listing[description]"
-            class="form-control"
-            required
-          ></textarea>
-          <div class="invalid-feedback">Description is required!</div>
-        </div>
+<style>
+  :root {
+    --ink:       #0f1923;
+    --mist:      #f9f7f3;
+    --sand:      #f5f0e8;
+    --sea:       #1a6b72;
+    --sea-light: #e6f4f5;
+    --sea-mid:   #5eb0b8;
+    --stone:     #7a7268;
+    --white:     #ffffff;
+    --danger:    #e74c3c;
+    --success:   #27ae60;
+  }
 
-        <!-- Image Upload -->
-        <div class="mb-3 image">
-          <label for="image" class="form-label">Upload Image</label>
-          <input
-            type="file"
-            placeholder="Select an image file"
-            name="listing[image]"
-            class="form-control"
-            required
-          />
-          <div class="invalid-feedback">Image is required!</div>
-        </div>
+  .new-page {
+    min-height: 100vh;
+    background: var(--mist);
+    padding: 4rem 5% 6rem;
+    display: flex;
+    justify-content: center;
+  }
 
-        <!-- Price and Country -->
-        <div class="row price-country">
-          <div class="mb-3 col-md-4">
-            <label for="price" class="form-label">Price</label>
-            <input
-              type="number"
-              placeholder="Enter price in INR"
-              name="listing[price]"
-              class="form-control"
-              required
-            />
-            <div class="invalid-feedback">Price is required!</div>
-          </div>
-          <div class="mb-3 col-md-8">
-            <label for="country" class="form-label">Country</label>
-            <input
-              type="text"
-              placeholder="Enter country name"
-              name="listing[country]"
-              class="form-control"
-              required
-            />
-            <div class="invalid-feedback">Country is required!</div>
-          </div>
-        </div>
+  .new-card {
+    background: var(--white);
+    border-radius: 24px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    padding: 2.5rem 3rem;
+    width: 100%;
+    max-width: 680px;
+    height: fit-content;
+  }
 
-        <!-- Location -->
-        <div class="mb-3 location">
-          <label for="location" class="form-label">Location</label>
-          <input
-            type="text"
-            placeholder="Enter location (e.g., city or town)"
-            name="listing[location]"
-            class="form-control"
-            required
-          />
-          <div class="invalid-feedback">Location is required!</div>
-        </div>
+  .new-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  }
 
-        <!-- Submit Button -->
-        <button class="btn btn-dark add-btn mt-3 mb-3">Add Listing</button>
-      </form>
+  .new-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sea-mid);
+    margin-bottom: 0.4rem;
+  }
+
+  .new-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 0.3rem;
+    line-height: 1.2;
+  }
+
+  .new-sub {
+    font-size: 0.875rem;
+    color: var(--stone);
+    margin: 0;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .form-label span {
+    font-weight: 400;
+    color: var(--stone);
+    margin-left: 0.3rem;
+  }
+
+  .form-hint { font-size: 0.78rem; color: var(--stone); }
+
+  .form-input,
+  .form-textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid rgba(0, 0, 0, 0.12);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--ink);
+    background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  .form-input::placeholder,
+  .form-textarea::placeholder { color: rgba(0, 0, 0, 0.28); }
+
+  .form-input:focus,
+  .form-textarea:focus {
+    border-color: var(--sea-mid);
+    box-shadow: 0 0 0 3px rgba(94, 176, 184, 0.15);
+  }
+
+  .form-input.invalid,
+  .form-textarea.invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+  }
+
+  .form-input.valid,
+  .form-textarea.valid { border-color: var(--success); }
+
+  .form-textarea { resize: vertical; min-height: 120px; }
+
+  .form-error {
+    font-size: 0.78rem;
+    color: var(--danger);
+    display: none;
+  }
+
+  .form-input.invalid ~ .form-error,
+  .form-textarea.invalid ~ .form-error { display: block; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 1rem;
+  }
+
+  .form-divider {
+    border: none;
+    border-top: 1px solid rgba(0, 0, 0, 0.07);
+    margin: 0.5rem 0 1.75rem;
+  }
+
+  .file-zone {
+    position: relative;
+    border: 1.5px dashed rgba(0, 0, 0, 0.15);
+    border-radius: 10px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    background: var(--mist);
+    transition: border-color 0.2s, background 0.2s;
+    cursor: pointer;
+  }
+
+  .file-zone:hover {
+    border-color: var(--sea-mid);
+    background: var(--sea-light);
+  }
+
+  .file-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .file-zone-icon { font-size: 1.6rem; color: var(--sea-mid); margin-bottom: 0.6rem; }
+
+  .file-zone-text { font-size: 0.875rem; color: var(--stone); line-height: 1.5; }
+  .file-zone-text strong { color: var(--sea); }
+
+  .file-preview-wrap {
+    display: none;
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .file-preview-wrap.visible { display: block; }
+
+  .file-preview-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .file-preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.85rem;
+    background: var(--mist);
+    border-top: 1px solid rgba(0, 0, 0, 0.07);
+    font-size: 0.78rem;
+    color: var(--stone);
+  }
+
+  .file-preview-bar strong { color: var(--sea); }
+
+  .file-change-btn {
+    background: none;
+    border: none;
+    color: var(--sea);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .file-change-btn:hover { text-decoration: underline; }
+
+  .btn-submit {
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--sea);
+    color: var(--white);
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-submit:hover { background: #155d63; transform: translateY(-1px); }
+  .btn-submit:active { transform: scale(0.98); }
+
+  /* ── AI button ── */
+  .btn-ai-gen {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 60px;
+    background: linear-gradient(135deg, #1a6b72, #5eb0b8);
+    color: #ffffff;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+
+  .btn-ai-gen:hover    { opacity: 0.88; transform: translateY(-1px); }
+  .btn-ai-gen:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .desc-generating {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.82rem;
+    color: var(--sea);
+    font-style: italic;
+  }
+
+  .desc-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(26, 107, 114, 0.2);
+    border-top-color: var(--sea);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .form-textarea.ai-filled {
+    border-color: var(--sea-mid);
+    box-shadow: 0 0 0 3px rgba(94, 176, 184, 0.15);
+    animation: aiPop 0.4s ease;
+  }
+
+  @keyframes aiPop {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.01); }
+    100% { transform: scale(1); }
+  }
+
+  @media (max-width: 600px) {
+    .new-card { padding: 1.75rem 1.25rem; border-radius: 0; }
+    .form-row { grid-template-columns: 1fr; }
+    .new-page { padding: 0; }
+  }
+</style>
+
+<div class="new-page">
+  <div class="new-card">
+
+    <div class="new-header">
+      <p class="new-eyebrow">Host your space</p>
+      <h1 class="new-title">Create a New Listing</h1>
+      <p class="new-sub">Fill in the details below to publish your property to travellers worldwide.</p>
     </div>
+
+    <form
+      action="/listings"
+      method="POST"
+      enctype="multipart/form-data"
+      id="newListingForm"
+      novalidate
+    >
+
+      <!-- Title -->
+      <div class="form-group">
+        <label for="title" class="form-label">Title</label>
+        <input
+          id="title"
+          type="text"
+          name="listing[title]"
+          class="form-input"
+          placeholder="e.g. Cosy sea-view cottage in Goa"
+          required
+        />
+        <span class="form-error">Title is required.</span>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label for="description" class="form-label">
+          Description
+          <button type="button" class="btn-ai-gen" id="genDescBtn" onclick="generateDescription()">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate with AI
+          </button>
+        </label>
+        <textarea
+          id="description"
+          name="listing[description]"
+          class="form-textarea"
+          placeholder="Describe what makes this place special, or click Generate with AI…"
+          required
+        ></textarea>
+        <span class="form-error">Description is required.</span>
+        <div id="descStatus" style="display:none; margin-top:0.5rem;">
+          <div class="desc-generating">
+            <div class="desc-spinner"></div>
+            <span>Writing your description…</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Image upload -->
+      <div class="form-group">
+        <label class="form-label">
+          Upload Image <span>(required)</span>
+        </label>
+        <div class="file-zone" id="fileZone">
+          <input id="image" type="file" name="listing[image]" accept=".jpg,.jpeg,.png,.webp" required />
+          <div class="file-zone-icon">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <p class="file-zone-text">
+            <strong>Click to upload</strong> or drag and drop<br>
+            JPG, PNG, WEBP — max 5 MB
+          </p>
+        </div>
+        <div class="file-preview-wrap" id="filePreviewWrap">
+          <img id="filePreviewImg" src="" alt="Preview" class="file-preview-img" />
+          <div class="file-preview-bar">
+            <span id="filePreviewName"></span>
+            <button type="button" class="file-change-btn" id="fileChangeBtn">Change image</button>
+          </div>
+        </div>
+        <span class="form-error" id="imageError">Please select an image.</span>
+      </div>
+
+      <hr class="form-divider" />
+
+      <!-- Price & Country -->
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0">
+          <label for="price" class="form-label">Price <span>/ night</span></label>
+          <input
+            id="price"
+            type="number"
+            name="listing[price]"
+            class="form-input"
+            placeholder="e.g. 3500"
+            min="1"
+            required
+          />
+          <span class="form-error">Enter a valid price.</span>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label for="country" class="form-label">Country</label>
+          <input
+            id="country"
+            type="text"
+            name="listing[country]"
+            class="form-input"
+            placeholder="e.g. India"
+            required
+          />
+          <span class="form-error">Country is required.</span>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="form-group" style="margin-top:1.5rem">
+        <label for="location" class="form-label">Location</label>
+        <input
+          id="location"
+          type="text"
+          name="listing[location]"
+          class="form-input"
+          placeholder="e.g. Panjim, Goa"
+          required
+        />
+        <span class="form-error">Location is required.</span>
+      </div>
+
+      <hr class="form-divider" />
+
+      <button type="submit" class="btn-submit">
+        <i class="fa-solid fa-plus"></i> Publish Listing
+      </button>
+
+    </form>
   </div>
-</body>
+</div>
+
+<script>
+  (() => {
+    const fileInput     = document.getElementById("image");
+    const fileZone      = document.getElementById("fileZone");
+    const previewWrap   = document.getElementById("filePreviewWrap");
+    const previewImg    = document.getElementById("filePreviewImg");
+    const previewName   = document.getElementById("filePreviewName");
+    const fileChangeBtn = document.getElementById("fileChangeBtn");
+    const form          = document.getElementById("newListingForm");
+    const inputs        = form.querySelectorAll("[required]");
+
+    // ── Image preview
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src          = e.target.result;
+        previewName.textContent = `${file.name} — ${(file.size / 1024).toFixed(0)} KB`;
+        fileZone.style.display  = "none";
+        previewWrap.classList.add("visible");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    fileChangeBtn.addEventListener("click", () => {
+      fileInput.value = "";
+      previewWrap.classList.remove("visible");
+      fileZone.style.display = "";
+      previewImg.src = "";
+    });
+
+    // ── Inline validation
+    const validate = (input) => {
+      const empty = !input.value.trim();
+      input.classList.toggle("invalid", empty);
+      input.classList.toggle("valid",  !empty);
+      return !empty;
+    };
+
+    inputs.forEach((input) => {
+      if (input.type === "file") return;
+      input.addEventListener("blur",  () => validate(input));
+      input.addEventListener("input", () => {
+        if (input.classList.contains("invalid")) validate(input);
+      });
+    });
+
+    // ── Submit guard
+    form.addEventListener("submit", (e) => {
+      // Trim all text inputs before validation
+      form.querySelectorAll("input[type='text'], textarea").forEach(el => {
+        el.value = el.value.trim();
+      });
+
+      let valid = true;
+      inputs.forEach((input) => {
+        if (input.type !== "file" && !validate(input)) valid = false;
+      });
+
+      if (!fileInput.files.length) {
+        document.getElementById("imageError").style.display = "block";
+        valid = false;
+      } else {
+        document.getElementById("imageError").style.display = "none";
+      }
+
+      if (!valid) e.preventDefault();
+    });
+  })();
+
+  // ── AI Description Generator
+  async function generateDescription() {
+    const btn      = document.getElementById("genDescBtn");
+    const textarea = document.getElementById("description");
+    const status   = document.getElementById("descStatus");
+
+    const title    = document.getElementById("title")?.value?.trim();
+    const location = document.getElementById("location")?.value?.trim();
+    const country  = document.getElementById("country")?.value?.trim();
+    const price    = document.getElementById("price")?.value?.trim();
+
+    if (!title)    { alert("Please enter a title first.");    document.getElementById("title").focus();    return; }
+    if (!location) { alert("Please enter a location first."); document.getElementById("location").focus(); return; }
+    if (!country)  { alert("Please enter a country first.");  document.getElementById("country").focus();  return; }
+
+    btn.disabled           = true;
+    status.style.display   = "block";
+    textarea.style.opacity = "0.5";
+
+    try {
+      const res  = await fetch("/packing/description", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ title, location, country, price }),
+      });
+
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || "Unknown error");
+
+      // Trim before setting to avoid whitespace validation errors
+      textarea.value = data.description.trim();
+
+      textarea.classList.add("ai-filled");
+      textarea.addEventListener("input", () => {
+        textarea.classList.remove("ai-filled");
+      }, { once: true });
+
+    } catch (err) {
+      alert(err.message || "Could not generate description. Please try again.");
+    } finally {
+      btn.disabled           = false;
+      status.style.display   = "none";
+      textarea.style.opacity = "1";
+    }
+  }
+</script>

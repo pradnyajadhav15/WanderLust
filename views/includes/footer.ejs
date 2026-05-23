@@ -1,196 +1,413 @@
+<%# views/includes/footer.ejs %>
+
 <style>
-  /* Footer Styles */
-  footer {
-    background: linear-gradient(135deg, #81d4fa 0%, #4fc3f7 100%);
-    color: #212529;
-    padding: 2rem 0;
-    transition: all 0.4s ease;
-    font-size: 0.95rem;
-    position: relative;
-    overflow: hidden;
-    z-index: 1;
+  :root {
+    --brand       : #0ea5e9;
+    --brand-dark  : #0369a1;
+    --brand-light : #e0f2fe;
+    --footer-bg   : #0f172a;
+    --footer-bdr  : rgba(255,255,255,0.08);
+    --footer-text : rgba(255,255,255,0.55);
+    --footer-muted: rgba(255,255,255,0.3);
+    --footer-white: #ffffff;
+    --ease        : 0.2s cubic-bezier(0.4,0,0.2,1);
   }
 
-  footer::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: url('https://www.transparenttextures.com/patterns/soft-circle-scales.png');
-    opacity: 0.05;
-    z-index: -1;
+  .site-footer {
+    background: var(--footer-bg);
+    color: var(--footer-text);
+    font-size: 0.875rem;
+    padding: 3.5rem 5% 2rem;
+    margin-top: auto;
   }
 
-  .f-info {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 2rem;
-    text-align: center;
-    margin-bottom: 0;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 2rem;
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 3rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--footer-bdr);
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 768px) {
+    .footer-top { grid-template-columns: 1fr; gap: 2rem; }
+    .footer-bottom { flex-direction: column; text-align: center; }
   }
 
-  .f-socials, 
-  .f-links {
-    display: flex;
-    justify-content: center;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-  }
-
-  .f-brand {
-    text-align: center;
-    font-weight: 500;
-    flex: 1;
-    min-width: 250px;
-  }
-
-  .f-socials a, 
-  .f-links a {
-    color: #212529;
-    text-decoration: none;
-    font-size: 1.2rem;
-    transition: all 0.3s ease;
+  .footer-brand-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--footer-white);
+    text-decoration: none;
+    letter-spacing: -0.4px;
+    margin-bottom: 0.75rem;
+  }
+  .footer-brand-link i { color: var(--brand); }
+  .footer-brand-link:hover { color: var(--brand-light); }
+
+  .footer-desc {
+    font-size: 0.85rem;
+    line-height: 1.75;
+    color: var(--footer-muted);
+    max-width: 260px;
+    margin-bottom: 1.25rem;
   }
 
-  .f-socials a:hover, 
-  .f-links a:hover {
-    color: #0066cc;
+  .footer-socials { display: flex; gap: 8px; }
+
+  .social-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--footer-text);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: background var(--ease), border-color var(--ease), color var(--ease), transform var(--ease);
+  }
+  .social-btn:hover {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
     transform: translateY(-2px);
   }
 
-  .f-brand p {
-    font-size: 1rem;
-    margin: 0.5rem 0 0;
-    opacity: 0.9;
+  .footer-col-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 1rem;
   }
 
-  /* Modal Styles */
-  .modal-content {
-    background: #f1f1f1;
+  .footer-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
   }
 
-  /* Dark Mode Styles */
-  body.dark-mode footer {
-    background: linear-gradient(135deg, #263238 0%, #37474f 100%);
-    color: #f8f9fa;
+  /* Both <a> and <button> nav items look identical */
+  .footer-nav a,
+  .footer-nav button {
+    color: var(--footer-text);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-family: inherit;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: color var(--ease);
+    display: inline;
+    text-align: left;
+  }
+  .footer-nav a:hover,
+  .footer-nav button:hover { color: var(--footer-white); }
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
-  body.dark-mode .f-socials a, 
-  body.dark-mode .f-links a {
-    color: #f8f9fa;
+  .footer-copy,
+  .footer-made { font-size: 0.8rem; color: var(--footer-muted); margin: 0; }
+
+  .footer-made a {
+    color: var(--brand);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .footer-made a:hover { text-decoration: underline; }
+
+  /* ── Modal overlay ────────────────────────────────────── */
+  .wl-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,18,30,0.78);
+    z-index: 1050;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .wl-modal-overlay.active { display: flex; }
+
+  .wl-modal {
+    background: #ffffff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: modalIn 0.22s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  body.dark-mode .f-socials a:hover, 
-  body.dark-mode .f-links a:hover {
-    color: #ffc107;
+  .wl-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4rem 1.75rem;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
   }
 
-  body.dark-mode .back-to-top {
-    background: #ffc107;
-    color: #212529;
+  .wl-modal-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.3px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
+  .wl-modal-title i { color: var(--brand); }
 
-  body.dark-mode .back-to-top:hover {
-    background: #ffab00;
+  .wl-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    border: none;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    transition: background var(--ease), color var(--ease);
+    flex-shrink: 0;
   }
+  .wl-modal-close:hover { background: #e2e8f0; color: #0f172a; }
 
-  @media (max-width: 768px) {
-    .f-info {
-      flex-direction: column;
-      gap: 1.5rem;
-    }
+  .wl-modal-body {
+    padding: 1.5rem 1.75rem;
+    overflow-y: auto;
+    color: #475569;
+    font-size: 0.9rem;
+    line-height: 1.75;
+    flex: 1;
   }
+  .wl-modal-body p { margin-bottom: 1rem; }
+  .wl-modal-body a { color: var(--brand-dark); font-weight: 600; }
+  .wl-modal-body a:hover { text-decoration: underline; }
+
+  .wl-policy-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .wl-policy-list li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: 0.875rem;
+  }
+  .policy-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--brand-light);
+    border: 1.5px solid #7dd3fc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .policy-icon i { font-size: 0.6rem; color: var(--brand-dark); }
+  .wl-policy-list strong { display: block; color: #0f172a; font-weight: 700; margin-bottom: 2px; }
 </style>
 
-<footer id="site-footer">
-  <div class="container">
-    <div class="f-info">
-      <div class="f-socials">
-        <a href="https://www.instagram.com/pradnya_j24/" target="_blank" aria-label="Instagram">
-          <i class="fa-brands fa-instagram"></i> Instagram
+<footer class="site-footer" role="contentinfo">
+  <div class="footer-top">
+
+    <!-- Brand -->
+    <div>
+      <a href="/" class="footer-brand-link">
+        <i class="fa-regular fa-compass"></i> WanderLust
+      </a>
+      <p class="footer-desc">
+        Explore unique destinations, book unforgettable stays, and connect with hosts around the world.
+      </p>
+      <nav class="footer-socials" aria-label="Social media">
+        <a href="https://www.instagram.com/pradnya_j24/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="social-btn">
+          <i class="fa-brands fa-instagram" aria-hidden="true"></i>
         </a>
-        <a href="https://www.linkedin.com/in/pradnya-jadhav-173199348/" target="_blank" aria-label="LinkedIn">
-          <i class="fa-brands fa-linkedin"></i> LinkedIn
+        <a href="https://www.linkedin.com/in/pradnya-jadhav-173199348/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="social-btn">
+          <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
         </a>
-      </div>
-      <div class="f-brand">
-        <h3 style="margin-bottom: 0.5rem;">WanderLust</h3>
-        <p>© 2023 WanderLust. All rights reserved.</p>
-      </div>
-      <div class="f-links">
-        <!-- Trigger Modal for Privacy -->
-        <a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal">
-          <i class="fa-solid fa-lock"></i> Privacy
+        <a href="https://github.com/pradnyajadhav15" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="social-btn">
+          <i class="fa-brands fa-github" aria-hidden="true"></i>
         </a>
-        <!-- Trigger Modal for Terms -->
-        <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">
-          <i class="fa-solid fa-file-contract"></i> Terms
-        </a>
-      </div>
+      </nav>
     </div>
+
+    <!-- Explore -->
+    <div>
+      <p class="footer-col-title">Explore</p>
+      <ul class="footer-nav">
+        <li><a href="/listings">All Listings</a></li>
+        <li><a href="/listings/new">Add a Listing</a></li>
+        <li><a href="/wishlist">My Wishlist</a></li>
+        <li><a href="/bookings">My Bookings</a></li>
+      </ul>
+    </div>
+
+    <!-- Company — use <button> for modal triggers, NOT <a> with inline attributes -->
+    <div>
+      <p class="footer-col-title">Company</p>
+      <ul class="footer-nav">
+        <li><a href="/contactUs">Contact Us</a></li>
+        <li>
+          <button type="button" id="openPrivacy">Privacy Policy</button>
+        </li>
+        <li>
+          <button type="button" id="openTerms">Terms of Service</button>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-copy">&copy; <%= new Date().getFullYear() %> WanderLust. All rights reserved.</p>
+    <p class="footer-made">
+      Built by <a href="https://github.com/pradnyajadhav15" target="_blank" rel="noopener noreferrer">Pradnya Jadhav</a>
+    </p>
   </div>
 </footer>
 
-
-<!-- Privacy Modal -->
-<div class="modal fade" id="privacyModal" tabindex="-1" aria-labelledby="privacyModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="privacyModalLabel">Privacy Policy</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <p>At WanderLust, we respect your privacy. This Privacy Policy explains how we collect, use, and safeguard your personal information when you use our website.</p>
-        <ul>
-          <li><strong>Information Collection:</strong> We collect personal data when you create an account, book a listing, or interact with our services.</li>
-          <li><strong>Data Usage:</strong> Your information is used to provide you with our services, including bookings, communication, and customer support.</li>
-          <li><strong>Data Protection:</strong> We implement security measures to protect your data, but we cannot guarantee its complete security due to the nature of the internet.</li>
-          <li><strong>Cookies:</strong> We use cookies to enhance your experience and analyze usage patterns.</li>
-          <li><strong>Third-Party Sharing:</strong> We do not sell or share your personal data with third parties unless required by law or to fulfill services (e.g., payment processing).</li>
-        </ul>
-        <p>If you have any questions about your privacy, please contact us at <a href="mailto:wanderlust.support@gmail.com">wanderlust.support@gmail.com</a>.</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Close</button>
-      </div>
+<!-- ── Privacy Modal ─────────────────────────────────────── -->
+<div class="wl-modal-overlay" id="privacyModal">
+  <div class="wl-modal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="wl-modal-header">
+      <h2 class="wl-modal-title" id="privacyTitle">
+        <i class="fas fa-shield-halved"></i> Privacy Policy
+      </h2>
+      <button class="wl-modal-close" id="closePrivacy" aria-label="Close">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+    <div class="wl-modal-body">
+      <p>At WanderLust, we respect your privacy. This policy explains how we collect, use, and safeguard your personal information.</p>
+      <ul class="wl-policy-list">
+        <li>
+          <span class="policy-icon"><i class="fas fa-check"></i></span>
+          <div><strong>Information collection</strong> We collect personal data when you create an account, book a listing, or interact with our services.</div>
+        </li>
+        <li>
+          <span class="policy-icon"><i class="fas fa-check"></i></span>
+          <div><strong>Data usage</strong> Your information is used to provide bookings, communication, and customer support.</div>
+        </li>
+        <li>
+          <span class="policy-icon"><i class="fas fa-check"></i></span>
+          <div><strong>Data protection</strong> We implement security measures to protect your data from unauthorised access.</div>
+        </li>
+        <li>
+          <span class="policy-icon"><i class="fas fa-check"></i></span>
+          <div><strong>Cookies</strong> We use cookies to enhance your experience and analyse usage patterns.</div>
+        </li>
+        <li>
+          <span class="policy-icon"><i class="fas fa-check"></i></span>
+          <div><strong>Third-party sharing</strong> We do not sell your data. It is shared only where required by law or to fulfil services.</div>
+        </li>
+      </ul>
+      <p>Questions? Contact us at <a href="mailto:wanderlust.support@gmail.com">wanderlust.support@gmail.com</a>.</p>
     </div>
   </div>
 </div>
 
-<!-- Terms Modal -->
-<div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="termsModalLabel">Terms of Service</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <p>These Terms of Service govern your use of WanderLust's website and services. By accessing or using our platform, you agree to comply with these terms.</p>
-        <ul>
-          <li><strong>Account Registration:</strong> To use certain features, you must create an account. You are responsible for maintaining the confidentiality of your account information.</li>
-          <li><strong>Bookings:</strong> Users may book listings via the platform. Hosts are responsible for ensuring the accuracy of their listings and availability.</li>
-          <li><strong>Payments:</strong> All payments for bookings are processed through secure third-party payment gateways. You agree to pay the fees associated with your bookings.</li>
-          <li><strong>Prohibited Activities:</strong> You may not use the platform for illegal activities or to harm the reputation of WanderLust.</li>
-          <li><strong>Limitation of Liability:</strong> WanderLust is not liable for any damages, losses, or issues arising from your use of the platform.</li>
-          <li><strong>Termination:</strong> We reserve the right to suspend or terminate accounts that violate these terms.</li>
-        </ul>
-        <p>For more details, please contact us at <a href="mailto:wanderlust.support@gmail.com">wanderlust.support@gmail.com</a>.</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Close</button>
-      </div>
+<!-- ── Terms Modal ───────────────────────────────────────── -->
+<div class="wl-modal-overlay" id="termsModal">
+  <div class="wl-modal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+    <div class="wl-modal-header">
+      <h2 class="wl-modal-title" id="termsTitle">
+        <i class="fas fa-file-lines"></i> Terms of Service
+      </h2>
+      <button class="wl-modal-close" id="closeTerms" aria-label="Close">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+    <div class="wl-modal-body">
+      <p>By accessing or using WanderLust, you agree to comply with the following terms.</p>
+      <ul class="wl-policy-list">
+        <li>
+          <span class="policy-icon"><i class="fas fa-check"></i></span>
+          <div><strong>Account registration</strong> You are responsible for maintaining the confidentiality of your account credentials.</div>
+        </li>
+        <li>
+          <span class="policy-icon"><i class="fas fa-check"></i></span>
+          <div><strong>Bookings</strong> Hosts are responsible for the accuracy of their listings and availability.</div>
+        </li>
+        <li>
+          <span class="policy-icon"><i class="fas fa-check"></i></span>
+          <div><strong>Payments</strong> All payments are processed through secure third-party gateways.</div>
+        </li>
+        <li>
+          <span class="policy-icon"><i class="fas fa-check"></i></span>
+          <div><strong>Prohibited activities</strong> The platform may not be used for illegal activities or to harm WanderLust's reputation.</div>
+        </li>
+        <li>
+          <span class="policy-icon"><i class="fas fa-check"></i></span>
+          <div><strong>Limitation of liability</strong> WanderLust is not liable for damages arising from your use of the platform.</div>
+        </li>
+        <li>
+          <span class="policy-icon"><i class="fas fa-check"></i></span>
+          <div><strong>Termination</strong> We reserve the right to suspend accounts that violate these terms.</div>
+        </li>
+      </ul>
+      <p>Questions? Contact us at <a href="mailto:wanderlust.support@gmail.com">wanderlust.support@gmail.com</a>.</p>
     </div>
   </div>
 </div>
+
+<script>
+  (function () {
+    const privacyModal = document.getElementById("privacyModal");
+    const termsModal   = document.getElementById("termsModal");
+
+    // Open
+    document.getElementById("openPrivacy").addEventListener("click", () => privacyModal.classList.add("active"));
+    document.getElementById("openTerms").addEventListener("click",   () => termsModal.classList.add("active"));
+
+    // Close buttons
+    document.getElementById("closePrivacy").addEventListener("click", () => privacyModal.classList.remove("active"));
+    document.getElementById("closeTerms").addEventListener("click",   () => termsModal.classList.remove("active"));
+
+    // Click outside to close
+    privacyModal.addEventListener("click", (e) => { if (e.target === privacyModal) privacyModal.classList.remove("active"); });
+    termsModal.addEventListener("click",   (e) => { if (e.target === termsModal)   termsModal.classList.remove("active"); });
+
+    // Escape key to close
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        privacyModal.classList.remove("active");
+        termsModal.classList.remove("active");
+      }
+    });
+  })();
+</script>

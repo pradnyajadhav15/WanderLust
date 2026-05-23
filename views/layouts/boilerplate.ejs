@@ -3,14 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="WanderLust — explore destinations, book hotels, and connect with hosts." />
     <title>WanderLust</title>
-    <link rel="stylesheet" href="/css/style.css" />
+
+    <!-- Preconnects — must come before any cross-origin font/style fetch -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Bootstrap CSS (single version — 5.3.3) -->
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
       rel="stylesheet"
       integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
       crossorigin="anonymous"
     />
+
+    <!-- Font Awesome (single version — 6.7.2, all.min.css covers everything) -->
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
@@ -18,20 +33,8 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/regular.min.css"
-      integrity="sha512-8hM9a+2hrLBhOuB3uiy+QIXBsu6Qk+snsP1CboFQW6pdt/yYz0IcDp/+CGv5m39r9doGUc/zw6aBpyLF6XFgzg=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <link rel="stylesheet" href="/css/rating.css" />
+
+    <!-- Leaflet CSS -->
     <link
       rel="stylesheet"
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -39,57 +42,49 @@
       crossorigin=""
     />
 
-    <!-- Bootstrap -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<!-- Font Awesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-
-<!-- Bootstrap CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
-<!-- Your Custom CSS -->
-<link rel="stylesheet" href="/path/to/custom.css">
-
-
+    <!-- App styles -->
+    <link rel="stylesheet" href="/css/rating.css" />
+    <link rel="stylesheet" href="/css/style.css" />
   </head>
+
   <body>
-    <%- include("../includes/nav.ejs") %> <% if (page !== 'home' && page !==
-    'login' && page !== 'signup' && page !== 'allListingPage') { %>
-    <div class="container">
-      <div id="loading-screen">
-        <div class="spinner"></div>
-      </div>
-      <% } %> <%- include("../includes/flash.ejs") %> <%- body %> <% if (page
-      !== 'home' && page !== 'login' && page !== 'signup' && page !==
-      'allListingPage') { %>
-    </div>
-    <% } %> <%- include("../includes/footer.ejs") %>
-
-
-    <script>
-      window.intercomSettings = {
-        api_base: "https://api-iam.intercom.io",
-        app_id: "itgkxuok",
-        user_id: user.id, // IMPORTANT: Replace "user.id" with the variable you use to capture the user's ID
-        name: user.name, // IMPORTANT: Replace "user.name" with the variable you use to capture the user's name
-        email: user.email, // IMPORTANT: Replace "user.email" with the variable you use to capture the user's email address
-        created_at: user.createdAt, // IMPORTANT: Replace "user.createdAt" with the variable you use to capture the user's sign-up date
-      };
-    </script>
-
-
+    <%- include("../includes/nav.ejs") %>
     
-    <script>
-      // We pre-filled your app ID in the widget URL: 'https://widget.intercom.io/widget/itgkxuok'
-      (function(){var w=window;var ic=w.Intercom;if(typeof ic==="function"){ic('reattach_activator');ic('update',w.intercomSettings);}else{var d=document;var i=function(){i.c(arguments);};i.q=[];i.c=function(args){i.q.push(args);};w.Intercom=i;var l=function(){var s=d.createElement('script');s.type='text/javascript';s.async=true;s.src='https://widget.intercom.io/widget/itgkxuok';var x=d.getElementsByTagName('script')[0];x.parentNode.insertBefore(s,x);};if(document.readyState==='complete'){l();}else if(w.attachEvent){w.attachEvent('onload',l);}else{w.addEventListener('load',l,false);}}})();
-    </script>
 
+    <%- include("../includes/flash.ejs") %>
 
+    <%
+      const wrapInContainer = page !== "home"
+                           && page !== "login"
+                           && page !== "signup"
+                           && page !== "allListingPage";
+    %>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <% if (wrapInContainer) { %>
+      <div class="container">
+        <div id="loading-screen" aria-hidden="true">
+          <div class="spinner"></div>
+        </div>
+    <% } %>
 
+      <%- body %>
 
+    <% if (wrapInContainer) { %>
+      </div>
+    <% } %>
+
+    <%- include("../includes/footer.ejs") %>
+
+    <!-- ── Scripts ──────────────────────────────────────────────────────── -->
+
+    <!-- Bootstrap JS -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- GSAP (single version — 3.12.5) + ScrollTrigger -->
     <script
       src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
       integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg=="
@@ -102,69 +97,637 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     ></script>
-    <script src="/js/app.js"></script>
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-      crossorigin="anonymous"
-    ></script>
-    <script src="/js/formValidation.js"></script>
 
+    <!-- Leaflet JS (must load after Leaflet CSS) -->
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
+
+    <!-- App scripts -->
+    <script src="/js/app.js"></script>
+    <script src="/js/formValidation.js"></script>
     <script src="/js/map.js"></script>
 
+    <!-- Page loader -->
     <script>
-        setTimeout(() => {
-          let flashMessage = document.querySelector(".alert.alert-success");
-          if (flashMessage) {
-            flashMessage.style.transition = "opacity 0.5s";
-            flashMessage.style.opacity = "0";
-            setTimeout(() => flashMessage.remove(), 500);
-          }
-        }, 2500);
-    </script>
-
-    <script>
-      document.addEventListener("DOMContentLoaded", function () {
+      (() => {
         const loader = document.getElementById("loading-screen");
+        if (!loader) return;
 
-        loader.style.display = "flex";
-
-        window.addEventListener("load", function () {
-          gsap.to("#loading-screen", {
+        // Hide loader once all assets are fully loaded
+        window.addEventListener("load", () => {
+          gsap.to(loader, {
             opacity: 0,
             duration: 0.5,
             onComplete: () => {
               loader.style.display = "none";
+              loader.removeAttribute("aria-hidden"); // re-expose after hiding
             },
           });
         });
 
-        document.addEventListener("click", function (e) {
-          const target = e.target.closest("a, button");
-          if (target && target.getAttribute("href")) {
-            loader.style.display = "flex";
-            loader.style.opacity = "1";
+        // Show loader on navigation (link clicks and form submits)
+        const showLoader = () => {
+          loader.style.display = "flex";
+          loader.style.opacity  = "1";
+        };
+
+        document.addEventListener("click", (e) => {
+          const target = e.target.closest("a[href], button[type='submit']");
+          // Don't show loader for anchor links, modal triggers, or external links
+          if (
+            target &&
+            target.href &&
+            !target.href.startsWith("#") &&
+            !target.dataset.bsToggle &&
+            target.hostname === location.hostname
+          ) {
+            showLoader();
           }
         });
 
-        document.addEventListener("submit", function (e) {
-          loader.style.display = "flex";
-          loader.style.opacity = "1";
+        document.addEventListener("submit", showLoader);
+      })();
+    </script>
+
+<!-- ── Wanda AI Concierge ── -->
+<div id="wandaWidget">
+
+  <!-- Floating trigger button -->
+  <button
+    class="wanda-trigger"
+    id="wandaTrigger"
+    onclick="toggleWanda()"
+    aria-label="Open WanderLust AI Concierge"
+    title="Chat with Wanda"
+  >
+    <span class="wanda-trigger-icon" id="wandaIcon">
+      <i class="fa-solid fa-compass"></i>
+    </span>
+    <span class="wanda-trigger-label">Ask To AI</span>
+    <span class="wanda-unread" id="wandaUnread" style="display:none">1</span>
+  </button>
+
+  <!-- Chat panel -->
+  <div class="wanda-panel" id="wandaPanel" aria-hidden="true">
+
+    <!-- Header -->
+    <div class="wanda-header">
+      <div class="wanda-header-info">
+        <div class="wanda-avatar">W</div>
+        <div>
+          <p class="wanda-name">WanderLust</p>
+          <p class="wanda-status">
+            <span class="wanda-dot"></span> WanderLust Concierge
+          </p>
+        </div>
+      </div>
+      <button class="wanda-close" onclick="toggleWanda()" aria-label="Close chat">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Messages -->
+    <div class="wanda-messages" id="wandaMessages">
+      <!-- Welcome message injected by JS -->
+    </div>
+
+    <!-- Suggestions -->
+    <div class="wanda-suggestions" id="wandaSuggestions">
+      <button onclick="sendSuggestion('Find me a beach listing under ₹5000')">🏖️ Beach under ₹5000</button>
+      <button onclick="sendSuggestion('What are the best mountain retreats?')">⛰️ Mountain retreats</button>
+      <button onclick="sendSuggestion('I need a romantic getaway for 2')">💑 Romantic getaway</button>
+      <button onclick="sendSuggestion('Help me plan a budget trip')">💰 Budget trip</button>
+    </div>
+
+    <!-- Input -->
+    <div class="wanda-input-wrap">
+      <input
+        type="text"
+        class="wanda-input"
+        id="wandaInput"
+        placeholder="Ask me anything about travel…"
+        maxlength="500"
+        onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendMessage(); }"
+        autocomplete="off"
+      />
+      <button class="wanda-send" id="wandaSend" onclick="sendMessage()" aria-label="Send">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  /* ── Widget container ── */
+  #wandaWidget {
+    position: fixed;
+    bottom: 1.75rem;
+    right: 1.75rem;
+    z-index: 1100;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── Trigger button ── */
+  .wanda-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.25rem 0.7rem 0.9rem;
+    background: var(--sea, #1a6b72);
+    color: #ffffff;
+    border: none;
+    border-radius: 60px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(26, 107, 114, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  .wanda-trigger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(26, 107, 114, 0.45);
+  }
+
+  .wanda-trigger-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+  }
+
+  .wanda-trigger-label { line-height: 1; }
+
+  .wanda-unread {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #e74c3c;
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── Chat panel ── */
+  .wanda-panel {
+    position: absolute;
+    bottom: calc(100% + 0.75rem);
+    right: 0;
+    width: 360px;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.14);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.08);
+    transform: scale(0.92) translateY(12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+    transform-origin: bottom right;
+    max-height: 520px;
+  }
+
+  .wanda-panel.open {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── Header ── */
+  .wanda-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    background: var(--sea, #1a6b72);
+    flex-shrink: 0;
+  }
+
+  .wanda-header-info { display: flex; align-items: center; gap: 0.75rem; }
+
+  .wanda-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .wanda-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .wanda-status {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.7);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .wanda-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2ecc71;
+    display: inline-block;
+  }
+
+  .wanda-close {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    transition: background 0.2s;
+  }
+
+  .wanda-close:hover { background: rgba(255,255,255,0.25); }
+
+  /* ── Messages ── */
+  .wanda-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 220px;
+    max-height: 280px;
+    background: #f9f7f3;
+  }
+
+  .wanda-msg {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+    animation: msgIn 0.2s ease;
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .wanda-msg.user { flex-direction: row-reverse; }
+
+  .msg-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-bottom: 2px;
+  }
+
+  .wanda-msg.bot  .msg-avatar { background: var(--sea, #1a6b72); color: #fff; }
+  .wanda-msg.user .msg-avatar { background: #e8e4df; color: #7a7268; }
+
+  .msg-bubble {
+    max-width: 78%;
+    padding: 0.65rem 0.9rem;
+    border-radius: 14px;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  .wanda-msg.bot  .msg-bubble {
+    background: #ffffff;
+    color: #0f1923;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .wanda-msg.user .msg-bubble {
+    background: var(--sea, #1a6b72);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+  }
+
+  /* ── Typing indicator ── */
+  .typing-bubble {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 0.65rem 0.9rem;
+  }
+
+  .typing-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #b0b0b0;
+    animation: typingBounce 1.2s infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30%           { transform: translateY(-6px); }
+  }
+
+  /* ── Suggestions ── */
+  .wanda-suggestions {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.6rem 1rem;
+    overflow-x: auto;
+    background: #ffffff;
+    border-top: 1px solid rgba(0,0,0,0.06);
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+
+  .wanda-suggestions::-webkit-scrollbar { display: none; }
+
+  .wanda-suggestions button {
+    white-space: nowrap;
+    padding: 0.35rem 0.85rem;
+    border-radius: 60px;
+    border: 1.5px solid rgba(0,0,0,0.1);
+    background: #ffffff;
+    color: #0f1923;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .wanda-suggestions button:hover {
+    border-color: var(--sea-mid, #5eb0b8);
+    background: #e6f4f5;
+    color: var(--sea, #1a6b72);
+  }
+
+  /* ── Input ── */
+  .wanda-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid rgba(0,0,0,0.07);
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .wanda-input {
+    flex: 1;
+    border: 1.5px solid rgba(0,0,0,0.1);
+    border-radius: 60px;
+    padding: 0.55rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    color: #0f1923;
+    outline: none;
+    background: #f9f7f3;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .wanda-input:focus {
+    border-color: var(--sea-mid, #5eb0b8);
+    box-shadow: 0 0 0 3px rgba(94, 176, 184, 0.12);
+    background: #ffffff;
+  }
+
+  .wanda-send {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--sea, #1a6b72);
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .wanda-send:hover  { background: #155d63; transform: scale(1.05); }
+  .wanda-send:disabled { background: #b0c4c6; cursor: not-allowed; transform: none; }
+
+  /* ── Mobile ── */
+  @media (max-width: 480px) {
+    .wanda-panel {
+      width: calc(100vw - 2rem);
+      right: 0;
+      bottom: calc(100% + 0.5rem);
+    }
+
+    #wandaWidget {
+      bottom: 1rem;
+      right: 1rem;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    // ── State
+    let isOpen       = false;
+    let isTyping     = false;
+    let hasGreeted   = false;
+    const history    = []; // { role: "user"|"assistant", content: string }
+
+    // ── Elements
+    const panel      = document.getElementById("wandaPanel");
+    const messages   = document.getElementById("wandaMessages");
+    const input      = document.getElementById("wandaInput");
+    const sendBtn    = document.getElementById("wandaSend");
+    const unread     = document.getElementById("wandaUnread");
+    const suggestions = document.getElementById("wandaSuggestions");
+
+    // ── Toggle panel
+    window.toggleWanda = () => {
+      isOpen = !isOpen;
+      panel.classList.toggle("open", isOpen);
+      panel.setAttribute("aria-hidden", !isOpen);
+
+      if (isOpen) {
+        unread.style.display = "none";
+        input.focus();
+        if (!hasGreeted) {
+          hasGreeted = true;
+          setTimeout(() => addBotMessage(
+            "Hey there! ✈️ I'm Wanda, your WanderLust concierge. " +
+            "I know every listing on this platform and I'm obsessed with travel. " +
+            "Where are you dreaming of going?"
+          ), 400);
+        }
+      }
+    };
+
+    // ── Close on Escape
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isOpen) toggleWanda();
+    });
+
+    // ── Add bot message
+    function addBotMessage(text) {
+      const wrap = document.createElement("div");
+      wrap.className = "wanda-msg bot";
+      wrap.innerHTML = `
+        <div class="msg-avatar">W</div>
+        <div class="msg-bubble">${text}</div>
+      `;
+      messages.appendChild(wrap);
+      scrollToBottom();
+    }
+
+    // ── Add user message
+    function addUserMessage(text) {
+      const initial = "<%= locals.currUser ? locals.currUser.username.charAt(0).toUpperCase() : 'U' %>";
+      const wrap = document.createElement("div");
+      wrap.className = "wanda-msg user";
+      wrap.innerHTML = `
+        <div class="msg-bubble">${escapeHtml(text)}</div>
+        <div class="msg-avatar">${initial}</div>
+      `;
+      messages.appendChild(wrap);
+      scrollToBottom();
+    }
+
+    // ── Typing indicator
+    function showTyping() {
+      const wrap = document.createElement("div");
+      wrap.className = "wanda-msg bot";
+      wrap.id = "wandaTyping";
+      wrap.innerHTML = `
+        <div class="msg-avatar">W</div>
+        <div class="msg-bubble typing-bubble">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      `;
+      messages.appendChild(wrap);
+      scrollToBottom();
+    }
+
+    function hideTyping() {
+      document.getElementById("wandaTyping")?.remove();
+    }
+
+    // ── Send message
+    window.sendMessage = async () => {
+      const text = input.value.trim();
+      if (!text || isTyping) return;
+
+      // Hide suggestions after first message
+      suggestions.style.display = "none";
+
+      // Add to UI and history
+      addUserMessage(text);
+      history.push({ role: "user", content: text });
+      input.value = "";
+
+      // Loading state
+      isTyping          = true;
+      sendBtn.disabled  = true;
+      showTyping();
+
+      try {
+        const res = await fetch("/chat/message", {
+          method:  "POST",
+          headers: { "Content-Type": "application/json" },
+          body:    JSON.stringify({ messages: history }),
         });
 
-        const loginForm = document.querySelector(".needs-validation");
-        if (loginForm) {
-          loginForm.addEventListener("submit", function () {
-            loader.style.display = "flex";
-            loader.style.opacity = "1";
-          });
-        }
-      });
-    </script>
+        const data = await res.json();
+        hideTyping();
+
+        if (!data.success) throw new Error(data.error);
+
+        history.push({ role: "assistant", content: data.reply });
+        addBotMessage(data.reply);
+
+      } catch (err) {
+        hideTyping();
+        addBotMessage("Oops, I hit a bit of turbulence! 🌩️ Try again in a moment.");
+      } finally {
+        isTyping         = false;
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    };
+
+    // ── Suggestion chips
+    window.sendSuggestion = (text) => {
+      input.value = text;
+      sendMessage();
+    };
+
+    // ── Helpers
+    function scrollToBottom() {
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ── Show unread badge after 3s to draw attention
+    setTimeout(() => {
+      if (!isOpen) unread.style.display = "flex";
+    }, 3000);
+
+  })();
+</script>
+
+
+
+
+
+
+
+
   </body>
 </html>

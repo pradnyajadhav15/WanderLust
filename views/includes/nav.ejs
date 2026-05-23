@@ -1,129 +1,523 @@
+<%# views/includes/nav.ejs %>
+
 <style>
-  .navbar {
-    background-color: #e0f7fa; /* Soft baby blue */
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-    transition: all 0.3s ease-in-out;
-    font-weight: 500;
-    font-size: 1rem;
+  /* ── Navbar shell ── */
+  .site-nav {
+    position: sticky;
+    top: 0;
     z-index: 999;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 400;
   }
 
-  .navbar-brand {
-    font-size: 1.6rem;
-    color: #0288d1; /* Baby blue */
-    transition: color 0.3s ease;
+  .nav-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 5%;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
   }
 
-  .navbar-brand:hover {
-    color: #01579b; /* Darker baby blue for hover */
+  /* ── Brand ── */
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    flex-shrink: 0;
   }
 
-  .nav-link {
-    position: relative;
-    padding: 0.5rem 1rem;
-    transition: color 0.3s ease;
-    color: #0288d1 !important; /* Baby blue text color */
+  .nav-brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--sea, #1a6b72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.85rem;
   }
 
-  .nav-link:hover {
-    color: #01579b !important; /* Darker baby blue for hover */
+  .nav-brand-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink, #0f1923);
+    line-height: 1;
   }
 
-  .nav-link::after {
-    content: "";
-    position: absolute;
-    left: 10%;
-    bottom: 0;
-    width: 80%;
-    height: 2px;
-    background-color: #0288d1; /* Baby blue underline */
-    transform: scaleX(0);
-    transform-origin: bottom right;
-    transition: transform 0.3s ease-out;
+  /* ── Desktop links ── */
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
-  .nav-link:hover::after {
-    transform: scaleX(1);
-    transform-origin: bottom left;
+  .nav-links a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    color: var(--stone, #7a7268);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: background 0.2s, color 0.2s;
+    white-space: nowrap;
   }
 
-  .navbar-toggler {
+  .nav-links a:hover {
+    background: var(--sea-light, #e6f4f5);
+    color: var(--sea, #1a6b72);
+  }
+
+  .nav-links a.active {
+    color: var(--sea, #1a6b72);
+    font-weight: 500;
+  }
+
+  /* ── Auth buttons ── */
+  .nav-auth {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .btn-nav-ghost {
+    padding: 0.45rem 1.1rem;
+    border-radius: 8px;
+    border: 1.5px solid rgba(0, 0, 0, 0.12);
+    background: transparent;
+    color: var(--ink, #0f1923);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: pointer;
+  }
+
+  .btn-nav-ghost:hover {
+    border-color: var(--sea, #1a6b72);
+    color: var(--sea, #1a6b72);
+    background: var(--sea-light, #e6f4f5);
+  }
+
+  .btn-nav-primary {
+    padding: 0.45rem 1.1rem;
+    border-radius: 8px;
     border: none;
+    background: var(--sea, #1a6b72);
+    color: #ffffff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+    cursor: pointer;
   }
 
-  .navbar-toggler:focus {
-    box-shadow: none;
+  .btn-nav-primary:hover {
+    background: #155d63;
+    color: #ffffff;
+    transform: translateY(-1px);
   }
 
-  @media (max-width: 767px) {
-    .navbar-nav .nav-link {
-      padding-left: 0.8rem;
-    }
+  /* ── User dropdown ── */
+  .nav-user {
+    position: relative;
+  }
+
+  .nav-user-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.75rem 0.4rem 0.5rem;
+    border-radius: 60px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: transparent;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink, #0f1923);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .nav-user-btn:hover {
+    border-color: var(--sea-mid, #5eb0b8);
+    box-shadow: 0 2px 8px rgba(26, 107, 114, 0.12);
+  }
+
+  .nav-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--sea, #1a6b72);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .nav-chevron {
+    font-size: 0.7rem;
+    color: var(--stone, #7a7268);
+    transition: transform 0.2s;
+  }
+
+  .nav-user.open .nav-chevron { transform: rotate(180deg); }
+
+  /* ── Dropdown menu ── */
+  .nav-dropdown {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 14px;
+    min-width: 200px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    padding: 0.5rem;
+    display: none;
+    animation: dropIn 0.2s ease;
+    z-index: 100;
+  }
+
+  .nav-user.open .nav-dropdown { display: block; }
+
+  @keyframes dropIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 8px;
+    color: var(--ink, #0f1923);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: background 0.15s;
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    text-align: left;
+  }
+
+  .dropdown-item:hover { background: var(--mist, #f9f7f3); color: var(--ink, #0f1923); }
+
+  .dropdown-item i {
+    width: 16px;
+    color: var(--stone, #7a7268);
+    font-size: 0.85rem;
+  }
+
+  .dropdown-divider {
+    height: 1px;
+    background: rgba(0, 0, 0, 0.06);
+    margin: 0.4rem 0.5rem;
+  }
+
+  .dropdown-item.danger { color: #e74c3c; }
+  .dropdown-item.danger i { color: #e74c3c; }
+  .dropdown-item.danger:hover { background: #fef2f2; }
+
+  /* ── Mobile toggle ── */
+  .nav-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.4rem;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+
+  .nav-toggle:hover { background: var(--sea-light, #e6f4f5); }
+
+  .nav-toggle span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: var(--ink, #0f1923);
+    border-radius: 2px;
+    transition: transform 0.25s, opacity 0.25s;
+  }
+
+  .nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-toggle.open span:nth-child(2) { opacity: 0; }
+  .nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ── Mobile drawer ── */
+  .nav-drawer {
+    display: none;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 5% 1.25rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    background: rgba(255, 255, 255, 0.97);
+  }
+
+  .nav-drawer.open { display: flex; }
+
+  .drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    color: var(--ink, #0f1923);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: background 0.15s;
+  }
+
+  .drawer-link:hover { background: var(--sea-light, #e6f4f5); color: var(--sea, #1a6b72); }
+  .drawer-link i { width: 18px; color: var(--stone, #7a7268); }
+
+  .drawer-divider {
+    height: 1px;
+    background: rgba(0, 0, 0, 0.06);
+    margin: 0.4rem 0;
+  }
+
+  .drawer-link.danger { color: #e74c3c; }
+  .drawer-link.danger i { color: #e74c3c; }
+  .drawer-link.danger:hover { background: #fef2f2; }
+
+  .drawer-auth {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem 0.85rem 0;
+  }
+
+  .drawer-auth a {
+    flex: 1;
+    text-align: center;
+    padding: 0.65rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .drawer-auth .ghost {
+    border: 1.5px solid rgba(0, 0, 0, 0.12);
+    color: var(--ink, #0f1923);
+  }
+
+  .drawer-auth .ghost:hover { border-color: var(--sea, #1a6b72); color: var(--sea, #1a6b72); }
+
+  .drawer-auth .primary {
+    background: var(--sea, #1a6b72);
+    color: #ffffff;
+  }
+
+  .drawer-auth .primary:hover { background: #155d63; color: #ffffff; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .nav-links,
+    .nav-auth { display: none; }
+    .nav-toggle { display: flex; }
   }
 </style>
 
-<nav class="navbar navbar-expand-md px-4 sticky-top">
-  <div class="container-fluid">
+<%
+  const navPath = locals.page || "";
+%>
+
+<!-- ── Navbar ── -->
+<header class="site-nav" role="banner">
+  <div class="nav-inner">
+
     <!-- Brand -->
-    <a class="navbar-brand gsap-navbar-icon" href="/">
-      <i class="fa-regular fa-compass" style="color: #0288d1;"></i>
-      <span style="color: #0288d1; font-weight: bold; font-size: 1.8rem; margin-left: 8px;">WanderLust</span>
+    <a href="/" class="nav-brand" aria-label="WanderLust home">
+      <div class="nav-brand-icon">
+        <i class="fa-solid fa-compass" aria-hidden="true"></i>
+      </div>
+      <span class="nav-brand-name">WanderLust</span>
     </a>
-    
 
-    <!-- Toggle -->
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarSupportedContent"
-      aria-controls="navbarSupportedContent"
-      aria-expanded="false"
-      aria-label="Toggle navigation"
-    >
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <!-- Links -->
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <!-- Left -->
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item gsap-nav-item">
-          <a class="nav-link" href="/">Home</a>
-        </li>
-        <li class="nav-item gsap-nav-item">
-          <a class="nav-link" href="/listings">All Listings</a>
-        </li>
-        <li class="nav-item gsap-nav-item">
-          <a class="nav-link" href="/listings/new">Add New Listing</a>
-        </li>
-        <li class="nav-item gsap-nav-item">
-          <a class="nav-link" href="/contactUs">Contact Us</a>
-        </li>
-        <% if(currUser) { %>
-        <li class="nav-item gsap-nav-item">
-          <a class="nav-link" href="/bookings">
-            <i class="fa-solid fa-calendar-check me-1"></i> My Bookings
+    <!-- Desktop links -->
+    <ul class="nav-links" role="list">
+      <li><a href="/" class="<%= navPath === 'home' ? 'active' : '' %>">Home</a></li>
+      <li><a href="/listings">All Listings</a></li>
+      <% if (currUser) { %>
+        <li>
+          <a href="/listings/new">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> New Listing
           </a>
         </li>
-        <% } %>
-      </ul>
+        <li>
+          <a href="/bookings">
+            <i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Bookings
+          </a>
+        </li>
+        <li>
+          <a href="/wishlist">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i> Wishlist
+          </a>
+        </li>
+      <% } %>
+      <li><a href="/contactUs">Contact</a></li>
+    </ul>
 
-      <!-- Right -->
-      <ul class="navbar-nav">
-        <% if(!currUser) {%>
-        <li class="nav-item gsap-nav-item">
-          <a class="nav-link" href="/signup">Signup</a>
-        </li>
-        <li class="nav-item gsap-nav-item">
-          <a class="nav-link" href="/login">Login</a>
-        </li>
-        <% } else { %>
-        <li class="nav-item gsap-nav-item">
-          <a class="nav-link" href="/logout">LogOut</a>
-        </li>
-        <% } %>
-      </ul>
+    <% if (!currUser || !currUser.isPremium) { %>
+  <li>
+    <a href="/payment/premium" style="color: var(--gold) !important;">
+      <i class="fa-solid fa-crown" style="font-size:0.8rem"></i> Premium
+    </a>
+  </li>
+<% } %>
+
+    <!-- Desktop auth -->
+    <div class="nav-auth">
+      <% if (!currUser) { %>
+        <a href="/signup" class="btn-nav-ghost">Sign up</a>
+        <a href="/login"  class="btn-nav-primary">Log in</a>
+      <% } else { %>
+        <div class="nav-user" id="navUser">
+          <button
+            class="nav-user-btn"
+            id="navUserBtn"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-label="User menu for <%= currUser.username %>"
+          >
+            <div class="nav-avatar">
+              <%= currUser.username.charAt(0).toUpperCase() %>
+            </div>
+            <span><%= currUser.username %></span>
+            <i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
+          </button>
+
+          <div class="nav-dropdown" id="navDropdown" role="menu">
+            <a href="/listings/new" class="dropdown-item" role="menuitem">
+              <i class="fa-solid fa-plus" aria-hidden="true"></i> New Listing
+            </a>
+            <a href="/bookings" class="dropdown-item" role="menuitem">
+              <i class="fa-regular fa-calendar-check" aria-hidden="true"></i> My Bookings
+            </a>
+            <a href="/wishlist" class="dropdown-item" role="menuitem">
+              <i class="fa-regular fa-heart" aria-hidden="true"></i> Wishlist
+            </a>
+            <div class="dropdown-divider"></div>
+            <form action="/logout" method="POST">
+              <button type="submit" class="dropdown-item danger" role="menuitem">
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out
+              </button>
+            </form>
+          </div>
+        </div>
+      <% } %>
     </div>
+
+    <!-- Mobile toggle -->
+    <button
+      class="nav-toggle"
+      id="navToggle"
+      aria-expanded="false"
+      aria-controls="navDrawer"
+      aria-label="Toggle navigation"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
   </div>
-</nav>
+
+  <!-- Mobile drawer -->
+  <div class="nav-drawer" id="navDrawer" role="navigation" aria-label="Mobile navigation">
+    <a href="/" class="drawer-link"><i class="fa-solid fa-house" aria-hidden="true"></i> Home</a>
+    <a href="/listings" class="drawer-link"><i class="fa-solid fa-list" aria-hidden="true"></i> All Listings</a>
+    <% if (currUser) { %>
+      <a href="/listings/new" class="drawer-link"><i class="fa-solid fa-plus" aria-hidden="true"></i> New Listing</a>
+      <a href="/bookings"     class="drawer-link"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> My Bookings</a>
+      <a href="/wishlist"     class="drawer-link"><i class="fa-regular fa-heart" aria-hidden="true"></i> Wishlist</a>
+    <% } %>
+    <a href="/contactUs" class="drawer-link"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Contact</a>
+
+    <div class="drawer-divider"></div>
+
+    <% if (!currUser) { %>
+      <div class="drawer-auth">
+        <a href="/signup" class="ghost">Sign up</a>
+        <a href="/login"  class="primary">Log in</a>
+      </div>
+    <% } else { %>
+      <form action="/logout" method="POST" style="padding: 0 0.85rem;">
+        <button type="submit" class="drawer-link danger" style="width:100%; border:none; background:none; cursor:pointer; font-family:'DM Sans',sans-serif;">
+          <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out
+        </button>
+      </form>
+    <% } %>
+  </div>
+
+</header>
+
+<script>
+  (() => {
+    // ── Mobile toggle
+    const toggle = document.getElementById("navToggle");
+    const drawer = document.getElementById("navDrawer");
+
+    toggle?.addEventListener("click", () => {
+      const isOpen = drawer.classList.toggle("open");
+      toggle.classList.toggle("open", isOpen);
+      toggle.setAttribute("aria-expanded", isOpen);
+    });
+
+    // ── User dropdown
+    const navUser = document.getElementById("navUser");
+    const userBtn = document.getElementById("navUserBtn");
+
+    userBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = navUser.classList.toggle("open");
+      userBtn.setAttribute("aria-expanded", isOpen);
+    });
+
+    // Close dropdown on outside click
+    document.addEventListener("click", () => {
+      navUser?.classList.remove("open");
+      userBtn?.setAttribute("aria-expanded", "false");
+    });
+
+    // Close dropdown on Escape
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        navUser?.classList.remove("open");
+        userBtn?.setAttribute("aria-expanded", "false");
+        drawer?.classList.remove("open");
+        toggle?.classList.remove("open");
+        toggle?.setAttribute("aria-expanded", "false");
+      }
+    });
+  })();
+</script>

@@ -1,396 +1,695 @@
 <style>
-  /* Baby Blue Color Palette */
-  :root {
-    --baby-blue-light: #e6f7ff;
-    --baby-blue-primary: #b3e0ff;
-    --baby-blue-medium: #89cff0;
-    --baby-blue-dark: #5d9cec;
-    --baby-blue-darker: #3a7bd5;
-    --baby-blue-shadow: rgba(137, 207, 240, 0.15);
-  }
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap');
 
-  /* Smooth scrolling */
-  html {
-    scroll-behavior: smooth;
-  }
+:root {
+  --ink: #0f1923;
+  --sand: #f5f0e8;
+  --sea: #1a6b72;
+  --sea-light: #e6f4f5;
+  --sea-mid: #5eb0b8;
+  --sunset: #e86a3a;
+  --mist: #f9f7f3;
+  --stone: #7a7268;
+  --white: #ffffff;
+}
 
-  /* Section transitions */
-  section {
-    transition: all 0.4s ease;
-  }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-  .section-fade-in {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-  }
+html { scroll-behavior: smooth; }
 
-  .section-fade-in.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--mist);
+  color: var(--ink);
+  animation: pageIn 0.6s ease forwards;
+}
 
-  /* Card animations */
-  .card.hover-up {
-    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    border-radius: 1rem;
-  }
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
-  .card.hover-up:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 10px 24px var(--baby-blue-shadow);
-    background-color: var(--baby-blue-light);
-  }
+/* ── HERO ── */
+.hero {
+  min-height: 92vh;
+  background: var(--ink);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 3rem;
+  padding: 6rem 5%;
+  position: relative;
+  overflow: hidden;
+}
 
-  /* Button animations */
-  .btn-primary, .btn-outline-dark {
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    transform: translateY(0);
-  }
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 60% at 80% 50%, rgba(30,107,114,0.35) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 50% at 20% 80%, rgba(232,106,58,0.15) 0%, transparent 60%);
+  pointer-events: none;
+}
 
-  .btn-primary:hover, .btn-outline-dark:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px var(--baby-blue-shadow);
-  }
+.hero-eyebrow {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sea-mid);
+  margin-bottom: 1.25rem;
+}
 
-  /* Text animations */
-  .text-gradient {
-    background: linear-gradient(to right, var(--baby-blue-medium), var(--baby-blue-primary));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    transition: background 0.5s ease;
-  }
+.hero h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2.8rem, 5vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--white);
+  margin-bottom: 1.5rem;
+}
 
-  /* Page load animation */
-  body {
-    animation: fadeIn 0.8s ease-out forwards;
-  }
+.hero h1 em {
+  font-style: italic;
+  color: var(--sea-mid);
+}
 
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
+.hero-sub {
+  font-size: 1.05rem;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.7;
+  max-width: 480px;
+  margin-bottom: 2.5rem;
+}
 
-  /* Existing styles with enhanced transitions */
-  .section-heading {
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: var(--baby-blue-darker);
-    transition: color 0.3s ease;
-  }
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
 
-  .btn-primary {
-    background-color: var(--baby-blue-medium);
-    border-color: var(--baby-blue-medium);
-    color: white;
-  }
+.btn-primary {
+  background: var(--sea);
+  color: var(--white);
+  border: none;
+  padding: 0.85rem 2rem;
+  border-radius: 60px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.25s, transform 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.btn-primary:hover { background: #155d63; transform: translateY(-2px); }
 
-  .btn-primary:hover {
-    background-color: var(--baby-blue-dark);
-    border-color: var(--baby-blue-dark);
-  }
+.btn-ghost {
+  background: transparent;
+  color: var(--white);
+  border: 1.5px solid rgba(255,255,255,0.3);
+  padding: 0.85rem 2rem;
+  border-radius: 60px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, transform 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.btn-ghost:hover { border-color: var(--sea-mid); background: rgba(94,176,184,0.1); transform: translateY(-2px); }
 
-  .btn-outline-dark {
-    border-color: var(--baby-blue-medium);
-    color: var(--baby-blue-darker) !important;
-  }
+.hero-image-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
-  .bg-light-blue {
-    background-color: var(--baby-blue-light);
-  }
+.hero-blob {
+  width: 420px;
+  height: 420px;
+  border-radius: 60% 40% 55% 45% / 50% 55% 45% 50%;
+  background: linear-gradient(135deg, var(--sea) 0%, #0e4a50 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: blobFloat 6s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+}
 
-  .bg-dark-blue {
-    background: linear-gradient(135deg, var(--baby-blue-medium), var(--baby-blue-darker));
-  }
+.hero-blob::after {
+  content: '✈';
+  font-size: 9rem;
+  color: rgba(255,255,255,0.08);
+  position: absolute;
+  top: 10%;
+  right: 5%;
+}
 
-  .text-dark-blue {
-    color: var(--baby-blue-darker) !important;
-  }
+.hero-blob img {
+  width: 260px;
+  filter: drop-shadow(0 20px 40px rgba(0,0,0,0.4));
+  animation: imgFloat 4s ease-in-out infinite;
+  position: relative;
+  z-index: 1;
+}
 
-  .bg-gradient-blue {
-    background: linear-gradient(135deg, var(--baby-blue-medium), var(--baby-blue-darker));
-  }
+@keyframes blobFloat {
+  0%, 100% { border-radius: 60% 40% 55% 45% / 50% 55% 45% 50%; transform: translateY(0); }
+  50%       { border-radius: 45% 55% 40% 60% / 55% 45% 55% 45%; transform: translateY(-12px); }
+}
+@keyframes imgFloat {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
 
-  /* Parallax effect */
-  .parallax-section {
-    background-attachment: fixed;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-  }
+.hero-stats {
+  position: absolute;
+  bottom: -1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--white);
+  border-radius: 16px;
+  padding: 1.25rem 2rem;
+  display: flex;
+  gap: 2.5rem;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+  white-space: nowrap;
+}
 
-  /* New baby blue specific styles */
-  .bg-light-pink, .bg-dark-pink {
-    background-color: var(--baby-blue-light);
-  }
-  
-  .text-dark-pink {
-    color: var(--baby-blue-darker);
-  }
-  
-  .bg-dark-pink {
-    background: linear-gradient(135deg, var(--baby-blue-medium), var(--baby-blue-darker));
-  }
+.stat-item { text-align: center; }
+.stat-num {
+  font-family: 'Fraunces', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--sea);
+  display: block;
+}
+.stat-label { font-size: 0.75rem; color: var(--stone); font-weight: 400; }
+
+/* ── SECTION COMMONS ── */
+.section { padding: 6rem 5%; }
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sea);
+  margin-bottom: 0.75rem;
+}
+.section-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+.section-sub { color: var(--stone); font-size: 1rem; line-height: 1.7; max-width: 560px; }
+
+/* ── CATEGORIES ── */
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.25rem;
+  margin-top: 3rem;
+}
+
+.cat-card {
+  background: var(--white);
+  border: 1px solid rgba(0,0,0,0.07);
+  border-radius: 20px;
+  padding: 1.75rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+.cat-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 32px rgba(26,107,114,0.15);
+  border-color: var(--sea-mid);
+}
+
+.cat-icon {
+  font-size: 2rem;
+  margin-bottom: 0.75rem;
+  display: block;
+  line-height: 1;
+}
+.cat-name {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+/* ── SERVICES ── */
+.services-bg { background: var(--sand); }
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.svc-card {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border: 1px solid rgba(0,0,0,0.06);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.svc-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(0,0,0,0.08); }
+
+.svc-icon-wrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--sea-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.6rem;
+}
+.svc-title { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 700; color: var(--ink); margin-bottom: 0.4rem; }
+.svc-desc  { font-size: 0.9rem; color: var(--stone); line-height: 1.6; }
+
+/* ── CTA BAND ── */
+.cta-band {
+  background: var(--sea);
+  padding: 5rem 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+  position: relative;
+  overflow: hidden;
+}
+.cta-band::before {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+  top: -100px; right: -100px;
+}
+.cta-band h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  color: var(--white);
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+}
+.cta-band p { color: rgba(255,255,255,0.7); font-size: 1rem; line-height: 1.7; max-width: 500px; }
+.btn-white {
+  background: var(--white);
+  color: var(--sea);
+  border: none;
+  padding: 0.9rem 2.2rem;
+  border-radius: 60px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  white-space: nowrap;
+}
+.btn-white:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+
+/* ── TESTIMONIALS ── */
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.testi-card {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 2rem;
+  border: 1px solid rgba(0,0,0,0.07);
+  transition: transform 0.25s, box-shadow 0.25s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.testi-card:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+
+.testi-stars { color: #f5a623; font-size: 0.85rem; margin-bottom: 1rem; letter-spacing: 2px; }
+.testi-text { font-size: 0.95rem; color: var(--ink); line-height: 1.7; font-style: italic; flex: 1; margin-bottom: 1.5rem; }
+
+.testi-author { display: flex; align-items: center; gap: 0.75rem; }
+.testi-avatar {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: var(--sea-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; font-weight: 500; color: var(--sea);
+}
+.testi-name  { font-weight: 500; font-size: 0.9rem; color: var(--ink); }
+.testi-role  { font-size: 0.78rem; color: var(--stone); }
+
+/* ── COMPARE ── */
+.compare-bg { background: var(--sea-light); }
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.compare-card {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 2.5rem;
+  border: 1px solid rgba(0,0,0,0.07);
+}
+.compare-card-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--sea);
+  margin-bottom: 1.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.compare-list { list-style: none; display: flex; flex-direction: column; gap: 0.9rem; }
+.compare-list li {
+  font-size: 0.92rem;
+  color: var(--ink);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  line-height: 1.5;
+}
+.compare-list li::before {
+  content: '';
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--sea-light);
+  border: 1.5px solid var(--sea-mid);
+  flex-shrink: 0;
+  margin-top: 1px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-5' stroke='%231a6b72' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 10px;
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15,25,35,0.7);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.modal-overlay.active { display: flex; }
+
+.modal-box {
+  background: var(--white);
+  border-radius: 24px;
+  padding: 2.5rem;
+  max-width: 480px;
+  width: 100%;
+  position: relative;
+  animation: modalIn 0.25s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.94) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-close {
+  position: absolute;
+  top: 1.25rem; right: 1.25rem;
+  background: var(--mist);
+  border: none;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--stone);
+  transition: background 0.2s;
+}
+.modal-close:hover { background: var(--sand); }
+.modal-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1.5rem; font-weight: 700;
+  color: var(--ink); margin-bottom: 0.75rem;
+}
+.modal-sub { color: var(--stone); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem; }
+.modal-features { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.modal-features li { display: flex; align-items: center; gap: 0.75rem; font-size: 0.92rem; color: var(--ink); }
+.modal-features li span.icon {
+  width: 32px; height: 32px;
+  background: var(--sea-light); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.95rem; flex-shrink: 0;
+}
+.modal-cta {
+  margin-top: 2rem;
+  width: 100%;
+  padding: 0.9rem;
+  background: var(--sea);
+  color: var(--white);
+  border: none;
+  border-radius: 60px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem; font-weight: 500;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+.modal-cta:hover { background: #155d63; }
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media(max-width: 900px) {
+  .hero { grid-template-columns: 1fr; text-align: center; padding: 4rem 5% 6rem; }
+  .hero-image-wrap { display: none; }
+  .hero-actions { justify-content: center; }
+  .hero-sub { margin: 0 auto 2.5rem; }
+  .categories-grid { grid-template-columns: repeat(3, 1fr); }
+  .services-grid, .compare-grid, .testimonials-grid { grid-template-columns: 1fr; }
+  .cta-band { flex-direction: column; text-align: center; }
+  .cta-band p { margin: 0 auto; }
+  .hero-stats { position: static; transform: none; margin-top: 2rem; flex-wrap: wrap; justify-content: center; border-radius: 16px; }
+}
 </style>
 
 <% layout("/layouts/boilerplate.ejs") %>
 
-<body class="bg-white text-dark">
-
-  <!-- Hero Section -->
-  <section class="hero-section py-5 bg-light-pink section-fade-in">
-    <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-5">
-      <div class="hero-text">
-        <h1 class="display-4 fw-bold text-gradient mb-3">
-          Explore, Discover, Experience – WanderLust Awaits
-        </h1>
-        <p class="lead text-muted mb-4">
-          Your dream vacation is just a click away. Browse unique listings, book unforgettable stays, and let the adventure begin
-        </p>
-        <div class="d-flex gap-3 flex-wrap">
-          <a href="/listings/new/" class="btn btn-primary btn-lg shadow px-4">
-            <i class="fa-solid fa-plus me-2"></i> Add Listings
-          </a>
-          <a href="/listings" class="btn btn-outline-dark btn-lg px-4">
-            <i class="fa-solid fa-eye me-2"></i> Explore Destinations
-          </a>
-          <button class="btn btn-outline-dark btn-lg px-4" data-bs-toggle="modal" data-bs-target="#hostModal">
-            Become a Host 
-          </button>
-        </div>
-      </div>
-      <div class="hero-image text-center">
-        <img src="https://cdn-icons-png.flaticon.com/512/201/201623.png" alt="Travel" class="img-fluid" style="max-height: 400px;">
-      </div>
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-eyebrow">Your journey starts here</p>
+    <h1>Explore, Discover,<br><em>Experience</em> the World</h1>
+    <p class="hero-sub">Browse unique listings, book unforgettable stays, and connect with hosts who make travel feel like home.</p>
+    <div class="hero-actions">
+      <a href="/listings/new" class="btn-primary">
+        <i class="fa-solid fa-plus"></i> List Your Space
+      </a>
+      <a href="/listings" class="btn-ghost">
+        <i class="fa-solid fa-compass"></i> Explore Destinations
+      </a>
+      <button class="btn-ghost" onclick="document.getElementById('hostModal').classList.add('active')">
+        Become a Host
+      </button>
     </div>
-  </section>
-
-  <!-- Modal -->
-  <div class="modal fade" id="hostModal" tabindex="-1" aria-labelledby="hostModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="hostModalLabel">Become a Host on WanderLust</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <p>Join us and start hosting travelers from around the world. It's easy to list your property, set your own rules, and earn income!</p>
-          <ul>
-            <li>💸 Earn income by listing your space</li>
-            <li>🌐 Reach a global community of travelers</li>
-            <li>📍 Set your own pricing, rules & schedule</li>
-            <li>🛡️ Get protection with Host Cover & 24/7 support</li>
-          </ul>
-        </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">12K+</span>
+        <span class="stat-label">Listings</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">180+</span>
+        <span class="stat-label">Countries</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">98%</span>
+        <span class="stat-label">Happy Guests</span>
       </div>
     </div>
   </div>
-
-  <!-- Categories -->
-  <section class="py-5 bg-white section-fade-in">
-    <div class="container text-center">
-      <h2 class="section-heading mb-5"> Top Categories</h2>
-      <div class="row g-4 justify-content-center">
-        <% const categories = [
-          { icon: "fa-mountain", name: "Mountain Adventures" },
-          { icon: "fa-umbrella-beach", name: "Beach Escapes" },
-          { icon: "fa-city", name: "City Escapes" },
-          { icon: "fa-tree", name: "Forest Retreats" },
-          { icon: "fa-snowflake", name: "Winter Wonders" },
-          { icon: "fa-monument", name: "Historical Wonders" }
-        ]; %>
-        <% categories.forEach((c, i) => { %>
-          <div class="col-6 col-md-4 col-lg-2">
-            <div class="card shadow-sm p-4 hover-up text-center">
-              <i class="fa-solid <%= c.icon %> text-dark-blue fs-1 mb-3"></i>
-              <h5 class="fw-semibold mb-0 text-dark"><%= c.name %></h5>
-            </div>
-          </div>
-        <% }); %>
-      </div>
-    </div>
-  </section>
-
-  <!-- Services -->
-  <section class="py-5 bg-light-pink section-fade-in">
-    <div class="container text-center">
-      <h2 class="section-heading mb-3">Our Offerings</h2>
-      <p class="text-muted mb-5">Dedicated to making your travel seamless and enjoyable, every step of the way.</p>
-      <div class="row g-4">
-        <% const services = [
-          { title: "Host Your Property", desc: "Get your place listed for travelers from around the globe.", img: "https://cdn-icons-png.flaticon.com/512/2777/2777142.png" },
-          { title: "Explore Unique Adventures", desc: "Book experiences curated by locals, from hiking to cultural tours.", img: "https://cdn-icons-png.flaticon.com/512/869/869869.png" },
-          { title: "Fast & Secure Payments", desc: "Enjoy a seamless and secure payment experience for every transaction.", img: "https://tse1.mm.bing.net/th?id=OIP.K5qj7NgVyXN-VKE4zAqBYwHaFj&pid=Api&P=0&h=180" },
-          { title: "24/7 Support", desc: "Our team is always ready to assist you, no matter the time zone.", img: "https://cdn-icons-png.flaticon.com/512/1256/1256650.png" }
-        ]; %>
-        <% services.forEach((s, i) => { %>
-          <div class="col-md-6">
-            <div class="card h-100 shadow hover-up border-0 p-3">
-              <div class="card-body d-flex align-items-center">
-                <div class="flex-grow-1 text-start">
-                  <h4 class="card-title fw-bold text-dark-blue"><%= s.title %></h4>
-                  <p class="text-muted mb-0"><%= s.desc %></p>
-                </div>
-                <img src="<%= s.img %>" alt="<%= s.title %>" width="70" class="ms-3">
-              </div>
-            </div>
-          </div>
-        <% }) %>
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA -->
-  <section class="py-5 bg-dark-pink text-white section-fade-in parallax-section">
-    <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-4">
-      <div>
-        <h2 class="fw-bold">Ready to Take Your Business to the Next Level?</h2>
-        <p class="text-light">Contact us today and discover how our powerful digital marketing strategies can help you reach more customers and grow your brand.</p>
-        <a href="/contactUs" class="btn btn-outline-light btn-lg mt-3 px-4">
-          Reach Out <i class="fa-solid fa-arrow-right ms-2"></i>
-        </a>
-      </div>
-      <div>
-        <img src="https://tse4.mm.bing.net/th?id=OIP.FR0bNEcFkrnxhLaYrOoiiwHaEK&pid=Api&P=0&h=180" 
-             class="img-fluid rounded shadow-lg" alt="CTA Image">
-      </div>
-    </div>
-  </section>
-
-  <!-- Testimonials -->
-  <section class="py-5 bg-white section-fade-in">
-    <div class="container text-center">
-      <h2 class="section-heading mb-4">What Our Users Say</h2>
-      <p class="text-muted mb-5">Our users' feedback speaks volumes about their experiences.</p>
-      <div class="row g-4">
-        <% const stories = [
-          { icon: "fa-chart-line", name: "Wander Travel Co.", text: "Our bookings surged 50% after listing our properties here." },
-          { icon: "fa-hotel", name: "Beachfront Retreats", text: "Our guest reviews have never been better!" },
-          { icon: "fa-plane", name: "SkyHigh Adventures", text: "We saw a 30% increase in site visitors thanks to WanderLust." }
-        ]; %>
-        <% stories.forEach((story, i) => { %>
-          <div class="col-md-4">
-            <div class="card shadow h-100 p-4 text-start">
-              <p class="card-text">"<%= story.text %>"</p>
-              <div class="d-flex align-items-center mt-4">
-                <div class="bg-dark-blue text-white rounded-circle p-3 me-3">
-                  <i class="fa-solid <%= story.icon %>"></i>
-                </div>
-                <h5 class="mb-0"><%= story.name %></h5>
-              </div>
-            </div>
-          </div>
-        <% }); %>
-      </div>
-    </div>
-  </section>
-
-  <!-- Comparison -->
-<section class="py-5 bg-light-blue section-fade-in">
-  <div class="container">
-    
-    <h2 class="text-center mb-5 fw-bold text-dark-blue">Stay. Host. Explore. The WanderLust Way</h2>
-
-    <div class="row g-4">
-      
-      <!-- Traveler Section -->
-      <div class="col-md-6">
-        <div class="bg-white p-4 rounded shadow-sm h-100">
-          <h3 class="fw-bold text-dark-blue mb-3">As a Traveler</h3>
-          <ul class="list-unstyled">
-            <li class="mb-2">🏠 Diverse stays: apartments, villas, cabins & more</li>
-            <li class="mb-2">💰 Better value than hotels, especially for groups</li>
-            <li class="mb-2">🏢 Live like a local in unique destinations</li>
-            <li class="mb-2">📅 Flexible short & long-term booking options</li>
-            <li class="mb-2">✔️ Verified reviews & trusted hosts</li>
-            <li class="mb-2">🌳 Unique experiences and offbeat stays</li>
-            <li class="mb-2">🌍 Book local adventures through our platform</li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Host Section -->
-      <div class="col-md-6">
-        <div class="bg-white p-4 rounded shadow-sm h-100">
-          <h3 class="fw-bold text-dark-blue mb-3">As a Host</h3>
-          <ul class="list-unstyled">
-            <li class="mb-2">🪙 Earn income by listing your space</li>
-            <li class="mb-2">👥 Reach a global community of travelers</li>
-            <li class="mb-2">📍 Set your own pricing, rules & schedule</li>
-            <li class="mb-2">🛡️ Get protection with Host Cover & 24/7 support</li>
-            <li class="mb-2">💻 Smart dashboard for easy listing management</li>
-            <li class="mb-2">📆 Host whenever it suits you</li>
-            <li class="mb-2">📚 Learn & grow through the host community</li>
-          </ul>
-        </div>
-      </div>
-
+  <div class="hero-image-wrap">
+    <div class="hero-blob">
+      <img src="https://cdn-icons-png.flaticon.com/512/201/201623.png" alt="Travel illustration">
     </div>
   </div>
 </section>
 
+<!-- ── CATEGORIES ── -->
+<section class="section reveal">
+  <p class="section-label">Browse by type</p>
+  <h2 class="section-title">Find Your Kind of Escape</h2>
+  <div class="categories-grid">
+    <% const categories = [
+      { icon: "⛰️", name: "Mountain Adventures" },
+      { icon: "🏖️", name: "Beach Escapes" },
+      { icon: "🏙️", name: "City Stays" },
+      { icon: "🌲", name: "Forest Retreats" },
+      { icon: "❄️", name: "Winter Wonders" },
+      { icon: "🏛️", name: "Historic Sites" }
+    ]; %>
+    <% categories.forEach(c => { %>
+      <div class="cat-card">
+        <span class="cat-icon"><%= c.icon %></span>
+        <span class="cat-name"><%= c.name %></span>
+      </div>
+    <% }); %>
+  </div>
+</section>
 
-  <script>
-    // Intersection Observer for smooth section transitions
-    document.addEventListener('DOMContentLoaded', function() {
-      const sections = document.querySelectorAll('.section-fade-in');
-      
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      }, {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-      });
+<!-- ── SERVICES ── -->
+<section class="section services-bg reveal">
+  <p class="section-label">What we offer</p>
+  <h2 class="section-title">Everything You Need to Travel Well</h2>
+  <p class="section-sub">Built to make hosting and exploring seamless — every step of the way.</p>
+  <div class="services-grid">
+    <% const services = [
+      { icon: "🏠", title: "Host Your Property", desc: "List your space and reach travelers from across the globe in minutes." },
+      { icon: "🧭", title: "Unique Adventures", desc: "Book curated local experiences — from coastal hikes to cultural tours." },
+      { icon: "🔒", title: "Secure Payments", desc: "Every transaction is fast, encrypted, and fully protected." },
+      { icon: "🛎️", title: "24/7 Support", desc: "Our team is ready to help anytime, regardless of your time zone." }
+    ]; %>
+    <% services.forEach(s => { %>
+      <div class="svc-card">
+        <div class="svc-icon-wrap"><%= s.icon %></div>
+        <div>
+          <h4 class="svc-title"><%= s.title %></h4>
+          <p class="svc-desc"><%= s.desc %></p>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</section>
 
-      sections.forEach(section => {
-        observer.observe(section);
-      });
+<!-- ── CTA BAND ── -->
+<div class="cta-band reveal">
+  <div>
+    <h2>Ready to Grow With WanderLust?</h2>
+    <p>Whether you're a traveler chasing new experiences or a host building an income — we're here to make it happen.</p>
+    <a href="/contactUs" class="btn-white">Get in Touch <i class="fa-solid fa-arrow-right"></i></a>
+  </div>
+  <!-- <img src="https://tse4.mm.bing.net/th?id=OIP.FR0bNEcFkrnxhLaYrOoiiwHaEK&pid=Api&P=0&h=180" -->
+       <!-- style="border-radius:16px;max-width:320px;width:100%;box-shadow:0 16px 48px rgba(0,0,0,0.25);" alt=""> -->
+</div>
 
-      // Smooth scroll for anchor links
-      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-          e.preventDefault();
-          const target = document.querySelector(this.getAttribute('href'));
-          if (target) {
-            window.scrollTo({
-              top: target.offsetTop - 80,
-              behavior: 'smooth'
-            });
-          }
-        });
-      });
-    });
+<!-- ── TESTIMONIALS ── -->
+<section class="section reveal">
+  <p class="section-label">Reviews</p>
+  <h2 class="section-title">What Our Community Says</h2>
+  <p class="section-sub">Real stories from real people who've made WanderLust their go-to platform.</p>
+  <div class="testimonials-grid">
+    <% const stories = [
+      { initials: "WT", name: "Wander Travel Co.", role: "Property Host", text: "Our bookings surged 50% after listing here. The dashboard is clean and the guest quality is outstanding." },
+      { initials: "BR", name: "Beachfront Retreats", role: "Boutique Host", text: "Our guest reviews have never been better. WanderLust attracts the kind of travelers we love hosting." },
+      { initials: "SH", name: "SkyHigh Adventures", role: "Experience Host", text: "We saw a 30% jump in visitors within the first month. The platform simply works." }
+    ]; %>
+    <% stories.forEach(s => { %>
+      <div class="testi-card">
+        <div>
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"<%= s.text %>"</p>
+        </div>
+        <div class="testi-author">
+          <div class="testi-avatar"><%= s.initials %></div>
+          <div>
+            <p class="testi-name"><%= s.name %></p>
+            <p class="testi-role"><%= s.role %></p>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</section>
 
-    // Floating animation for hero image
-    function floatAnimation() {
-      const heroImage = document.querySelector('.hero-image img');
-      if (heroImage) {
-        let position = 0;
-        let direction = 1;
-        const float = () => {
-          position += 0.05 * direction;
-          if (position > 10) direction = -1;
-          if (position < -10) direction = 1;
-          heroImage.style.transform = `translateY(${position}px)`;
-          requestAnimationFrame(float);
-        };
-        float();
-      }
-    }
-    
-    window.addEventListener('load', floatAnimation);
-  </script>
+<!-- ── COMPARE ── -->
+<section class="section compare-bg reveal">
+  <p class="section-label">The WanderLust way</p>
+  <h2 class="section-title">Stay. Host. Explore.</h2>
+  <div class="compare-grid">
+    <div class="compare-card">
+      <h3 class="compare-card-title">🧳 As a Traveler</h3>
+      <ul class="compare-list">
+        <li>Apartments, villas, cabins and more</li>
+        <li>Better value than hotels, great for groups</li>
+        <li>Live like a local in unique destinations</li>
+        <li>Flexible short and long-term bookings</li>
+        <li>Verified reviews and trusted hosts</li>
+        <li>Offbeat stays and hidden gems</li>
+        <li>Book local adventures through our platform</li>
+      </ul>
+    </div>
+    <div class="compare-card">
+      <h3 class="compare-card-title">🏡 As a Host</h3>
+      <ul class="compare-list">
+        <li>Earn income by listing your space</li>
+        <li>Reach a global community of travelers</li>
+        <li>Set your own pricing, rules and schedule</li>
+        <li>Host Cover protection and 24/7 support</li>
+        <li>Smart dashboard for easy management</li>
+        <li>Host whenever it suits your lifestyle</li>
+        <li>Grow with our host community and resources</li>
+      </ul>
+    </div>
+  </div>
+</section>
 
-  <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="10343de0-e133-4a8f-98ef-a7a791016b91";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
+<!-- ── HOST MODAL ── -->
+<div class="modal-overlay" id="hostModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('hostModal').classList.remove('active')">✕</button>
+    <h2 class="modal-title">Become a Host</h2>
+    <p class="modal-sub">Join thousands of hosts earning income by sharing their space with travelers worldwide.</p>
+    <ul class="modal-features">
+      <li><span class="icon">💸</span> Earn income by listing your space</li>
+      <li><span class="icon">🌐</span> Reach a global community of travelers</li>
+      <li><span class="icon">📍</span> Set your own pricing, rules and schedule</li>
+      <li><span class="icon">🛡️</span> Host Cover protection and 24/7 support</li>
+    </ul>
+    <a href="/listings/new" class="modal-cta">Start Listing Today</a>
+  </div>
+</div>
 
-
-
-
-
-
-
-</body>
+<script>
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach(el => obs.observe(el));
+</script>

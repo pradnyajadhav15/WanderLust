@@ -1,16 +1,30 @@
+// routes/userRouter.js
 const express = require("express");
-const wrapAsync = require("../utils/wrapAsync");
-const passport = require("passport");
-const { saveRedirectUrl } = require("../middleware");
-const userController = require("../controller/userController.js")
 const router = express.Router();
+const passport = require("passport");
+
+const userController = require("../controllers/userController");
+const wrapAsync = require("../utils/wrapAsync");
+const { saveRedirectUrl, isLoggedIn } = require("../middleware");
+
+// ─── User Routes ──────────────────────────────────────────────────────────────
+//
+//  GET  /signup  → render signup form
+//  POST /signup  → register new user
+//  GET  /login   → render login form
+//  POST /login   → authenticate + redirect
+//  POST /logout  → end session + redirect
+//
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ─── Signup ───────────────────────────────────────────────────────────────────
 
 router
   .route("/signup")
   .get(userController.signupRender)
-  .post(
-    wrapAsync(userController.signup)
-  );
+  .post(wrapAsync(userController.signup));
+
+// ─── Login ────────────────────────────────────────────────────────────────────
 
 router
   .route("/login")
@@ -19,10 +33,15 @@ router
     saveRedirectUrl,
     passport.authenticate("local", {
       failureRedirect: "/login",
-      failureFlash: true,
+      failureFlash: true,    // uses connect-flash to show Passport's error message
     }),
     userController.login
   );
 
-router.get("/logout",userController.logout );
+// ─── Logout ───────────────────────────────────────────────────────────────────
+
+// POST is semantically correct for logout — it performs a state-changing action.
+// GET /logout would allow CSRF attacks (e.g. a malicious <img src="/logout">).
+router.post("/logout", isLoggedIn, userController.logout);
+
 module.exports = router;
