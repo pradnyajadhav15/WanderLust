@@ -54,9 +54,9 @@ const { ATLASDB_URL, SESSION_SECRET, PORT = 8080 } = process.env;
 // const connectDB = async () => {
 //   try {
 //     await mongoose.connect(ATLASDB_URL);
-//     console.log("✅ MongoDB connected");
+//     console.log(" MongoDB connected");
 //   } catch (err) {
-//     console.error("❌ MongoDB connection failed:", err.message);
+//     console.error(" MongoDB connection failed:", err.message);
 //     process.exit(1);
 //   }
 // };
@@ -74,22 +74,22 @@ const connectDB = async () => {
       serverSelectionTimeoutMS: 10000,
     });
 
-    console.log("✅ MongoDB connected");
+    console.log(" MongoDB connected");
 
     mongoose.connection.on("connected", () => {
-      console.log("🟢 Mongo Connected");
+      console.log(" Mongo Connected");
     });
 
     mongoose.connection.on("error", (err) => {
-      console.error("🔴 Mongo Error:", err);
+      console.error(" Mongo Error:", err);
     });
 
     mongoose.connection.on("disconnected", () => {
-      console.log("🟡 Mongo Disconnected");
+      console.log(" Mongo Disconnected");
     });
 
   } catch (err) {
-    console.error("❌ MongoDB connection failed:");
+    console.error(" MongoDB connection failed:");
     console.error(err);
     process.exit(1);
   }
