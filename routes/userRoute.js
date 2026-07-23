@@ -5,7 +5,7 @@ const passport = require("passport");
 
 const userController = require("../controllers/userController");
 const wrapAsync = require("../utils/wrapAsync");
-const { saveRedirectUrl, isLoggedIn } = require("../middleware");
+const { saveRedirectUrl, isLoggedIn } = require("../middlewares");
 
 // ─── User Routes ──────────────────────────────────────────────────────────────
 //

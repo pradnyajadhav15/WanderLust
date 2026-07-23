@@ -3,7 +3,7 @@ const express = require("express");
 const router = express.Router();
 
 const wishlistController = require("../controllers/wishlistController");
-const { isLoggedIn } = require("../middleware");
+const { isLoggedIn } = require("../middlewares");
 
 // ─── Wishlist Routes ──────────────────────────────────────────────────────────
 //

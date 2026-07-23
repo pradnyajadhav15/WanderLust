@@ -2,7 +2,7 @@
 const express = require("express");
 const router = express.Router();
 const bookingController = require("../controllers/bookingController");
-const { isLoggedIn, validateBooking, isBookingAuthor } = require("../middleware");
+const { isLoggedIn, validateBooking, isBookingAuthor } = require("../middlewares");
 
 // ─── Booking Routes ───────────────────────────────────────────────────────────
 //

@@ -3,7 +3,7 @@
 const express            = require("express");
 const router             = express.Router();
 
-const { isLoggedIn, checkAILimit } = require("../middleware");
+const { isLoggedIn, checkAILimit } = require("../middlewares");
 const packingController  = require("../controllers/packingController");
 
 

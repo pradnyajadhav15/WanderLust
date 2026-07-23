@@ -6,7 +6,7 @@ const multer = require("multer");
 const listingController = require("../controllers/listingController");
 
 const wrapAsync = require("../utils/wrapAsync");
-const { isLoggedIn, isOwner, validateListing } = require("../middleware");
+const { isLoggedIn, isOwner, validateListing } = require("../middlewares");
 const { storage } = require("../cloudConfig");
 
 // ─── Upload Middleware ────────────────────────────────────────────────────────

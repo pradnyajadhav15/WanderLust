@@ -6,7 +6,7 @@ const router = express.Router({ mergeParams: true });
 
 const reviewController = require("../controllers/reviewController");
 const wrapAsync = require("../utils/wrapAsync");
-const { isLoggedIn, isReviewAuthor, validateReview } = require("../middleware");
+const { isLoggedIn, isReviewAuthor, validateReview } = require("../middlewares");
 
 // ─── Review Routes ────────────────────────────────────────────────────────────
 //
