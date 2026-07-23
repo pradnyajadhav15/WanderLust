@@ -1,0 +1,55 @@
+module.exports.signupRender = (_req, res) => {
+  res.render("users/signup", { page: "signup" });
+};
+
+module.exports.signup = async (req, res) => {
+  try {
+    console.log("========== SIGNUP ==========");
+    console.log(req.body);
+
+    const { username, email, password } = req.body;
+
+    if (!username || !email || !password) {
+      req.flash("error", "All fields are required.");
+      return res.redirect("/signup");
+    }
+
+    const existingUser = await User.findOne({
+      $or: [
+        { username: username.trim() },
+        { email: email.trim().toLowerCase() }
+      ]
+    });
+
+    if (existingUser) {
+      req.flash("error", "Username or Email already exists.");
+      return res.redirect("/signup");
+    }
+
+    const newUser = new User({
+      username: username.trim(),
+      email: email.trim().toLowerCase()
+    });
+
+    const registeredUser = await User.register(
+      newUser,
+      password
+    );
+
+    req.login(registeredUser, (err) => {
+      if (err) {
+        console.error("AUTO LOGIN ERROR:", err);
+        req.flash("error", "Account created. Please login.");
+        return res.redirect("/login");
+      }
+
+      req.flash("success", "Welcome to WanderLust!");
+      return res.redirect("/");
+    });
+
+  } catch (err) {
+    console.error("SIGNUP ERROR:", err);
+    req.flash("error", err.message);
+    return res.redirect("/signup");
+  }
+};

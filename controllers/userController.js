@@ -8,30 +8,53 @@ module.exports.signupRender = (_req, res) => {
 };
 
 module.exports.signup = async (req, res, next) => {
-  const { username, email, password } = req.body;
-
-  // Guard: all fields must be present
-  if (!username || !email || !password) {
-    req.flash("error", "All fields are required.");
-    return res.redirect("/signup");
-  }
-
   try {
-    const newUser = new User({ username, email });
+    console.log("========== SIGNUP ==========");
+    console.log("BODY:", req.body);
 
-    // passport-local-mongoose handles password hashing + salt via .register()
+    const { username, email, password } = req.body;
+
+    if (!username || !email || !password) {
+      console.log("Missing fields");
+      req.flash("error", "All fields are required.");
+      return res.redirect("/signup");
+    }
+
+    const existingUser = await User.findOne({
+      $or: [{ username }, { email }]
+    });
+
+    if (existingUser) {
+      console.log("User already exists");
+      req.flash("error", "Username or email already exists.");
+      return res.redirect("/signup");
+    }
+
+    const newUser = new User({
+      username,
+      email
+    });
+
     const registeredUser = await User.register(newUser, password);
 
-    // Auto-login after signup using Passport's req.login()
+    console.log("REGISTERED:", registeredUser.username);
+
     req.login(registeredUser, (err) => {
-      if (err) return next(err);
+      if (err) {
+        console.log("LOGIN ERROR:", err);
+        return next(err);
+      }
+
+      console.log("AUTO LOGIN SUCCESS");
+
       req.flash("success", "Welcome to WanderLust!");
-      res.redirect("/");
+      return res.redirect("/");
     });
+
   } catch (err) {
-    // Catches duplicate username/email errors thrown by passport-local-mongoose
-    req.flash("error", err.message);
-    res.redirect("/signup");
+    console.log("SIGNUP ERROR:", err);
+    console.error(err); req.flash("error", err.message);
+    return res.redirect("/signup");
   }
 };
 
@@ -67,3 +90,4 @@ module.exports.logout = (req, res, next) => {
     res.redirect("/");
   });
 };
+
